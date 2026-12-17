@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padel position trainer</title>
+<meta name="claude:search" content="A 90s-style arcade padel game in 3D. Watch the rally freeze as the opponent is about to hit, drag your player to where you should stand as a pair, then pick your shot (lob, volley, bandeja, smash, chiquita, drive) and tap where to aim. Instant feedback after each decision, a court you can turn and zoom, scores, combos, side swaps, a tutorial and a high-score table, in neon colours with scanlines and chiptune sounds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14002e;--ink:#f4f0ff;--cyan:#00f0ff;--pink:#ff2bd6;--yel:#ffe600;--org:#ff8a00;--lime:#c6ff00;--card:#1d0745;--mute:#b9a6e8;--good:#3dff8a;--bad:#ff4d6d}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#3a0a6b 0%,#14002e 55%,#0a0018 100%) fixed;color:var(--ink);font:22px/1.12 VT323,ui-monospace,monospace;overflow-x:clip;min-height:100svh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.px{font-family:'Press Start 2P',ui-monospace,monospace;font-weight:400;letter-spacing:.02em}
+button{font:12px/1.3 'Press Start 2P',ui-monospace,monospace;color:#22003d;cursor:pointer;min-height:44px;padding:10px 14px;border:3px solid #000;border-radius:0;background:linear-gradient(#fff36b,#ffb300);box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.55),4px 4px 0 #000;text-transform:uppercase}
+button:active{transform:translate(2px,2px);box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.55),2px 2px 0 #000}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+button.pink{background:linear-gradient(#ff8ae9,#ff2bd6);color:#fff;text-shadow:2px 2px 0 #5b0049}
+button.cyan{background:linear-gradient(#a8fbff,#00c8ff);color:#001b3d}
+button.dark{background:linear-gradient(#4b2a8a,#24084f);color:#fff}
+button[aria-pressed=true]{background:linear-gradient(#c6ff00,#5fd400);color:#0b2200}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+html,body{height:100%}
+body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
+.hud{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:7px clamp(10px,2vw,18px);background:#000;border-bottom:3px solid var(--pink);box-shadow:0 3px 0 var(--cyan);font:11px/1.4 'Press Start 2P',monospace;position:relative;z-index:5}
+.hud .logo{color:var(--yel);text-shadow:2px 2px 0 var(--pink);font-size:12px;margin-right:auto}
+.hud span{color:var(--mute)}
+.hud i{font-style:normal}
+.hud b{color:#fff;font-weight:400}
+.hud #hScore{color:var(--yel);font-size:14px}
+.hud #hCombo{color:var(--lime)}
+.timer{flex:1 1 80px;max-width:220px;height:12px;border:2px solid var(--cyan);background:#100030}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--yel))}
+.hud button{min-height:30px;padding:4px 8px;font-size:9px;box-shadow:2px 2px 0 #000}
+</style>
+<header class="hud" aria-live="polite">
+  <span class="logo">PADEL POSITION</span>
+  <span><i class="lbl">SCORE </i><b id="hScore">000000</b></span>
+  <span>RD <b id="hRound">-</b></span>
+  <span><i class="lbl">SIDE </i><b id="hSide">-</b></span>
+  <span><b id="hCombo">x1</b></span>
+  <div class="timer" id="hTimer" title="Decision clock"><i id="hTimerBar"></i></div>
+  <button type="button" class="dark" id="bSound" aria-label="Sound on">♪ On</button>
+</header>
+
+<style>
+.play{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);grid-template-rows:minmax(0,1fr);gap:12px;padding:10px clamp(8px,1.6vw,16px);max-width:1440px;margin:0 auto}
+.stagewrap{display:flex;flex-direction:column;gap:8px;min-height:0}
+.sitstrip{display:none;flex:none;max-height:118px;overflow-y:auto;background:var(--card);border:3px solid var(--pink);padding:6px 9px;box-shadow:4px 4px 0 #000;font-size:18px;line-height:1.02}
+.sitstrip b{display:block;font:9px/1.4 'Press Start 2P',monospace;color:var(--yel);margin-bottom:3px}
+.stage{flex:1;min-height:0;position:relative;border:3px solid var(--cyan);box-shadow:0 0 0 3px #000,0 0 26px rgba(0,240,255,.45);background:#0a0420;overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#cv.orbit{cursor:grabbing}
+#banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;font:clamp(16px,3.4vw,34px)/1.2 'Press Start 2P',monospace;color:var(--yel);text-shadow:3px 3px 0 var(--pink),6px 6px 0 #000;width:max-content;max-width:92%;opacity:0;z-index:4}
+#banner small{display:block;font-size:clamp(9px,1.4vw,13px);color:#fff;text-shadow:2px 2px 0 #000;margin-top:12px;white-space:normal}
+#banner.on{animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+#banner.bad{color:var(--bad);text-shadow:3px 3px 0 #2b0010,6px 6px 0 #000}
+#banner.good{color:var(--lime);text-shadow:3px 3px 0 #003b2a,6px 6px 0 #000}
+#banner.cyan{color:var(--cyan);text-shadow:3px 3px 0 #2a0055,6px 6px 0 #000}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.vbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.vbtns button{min-height:40px;min-width:48px;padding:6px;font-size:9px;box-shadow:3px 3px 0 #000}
+#tip{position:absolute;left:8px;right:66px;top:8px;max-width:540px;background:#fff8c2;color:#22003d;border:3px solid #000;box-shadow:4px 4px 0 var(--pink);padding:8px 10px;font-size:19px;line-height:1.02;cursor:pointer;z-index:4}
+#tip.low{top:auto;bottom:8px}
+#tip i{display:block;font:8px 'Press Start 2P',monospace;color:#6b4c00;margin-top:6px;font-style:normal}
+#tip b{font:9px 'Press Start 2P',monospace;display:block;margin-bottom:5px;color:#b0007f}
+.fb{position:absolute;left:8px;right:66px;max-width:560px;max-height:46%;overflow-y:auto;background:rgba(18,0,44,.95);border:3px solid var(--yel);box-shadow:5px 5px 0 #000;padding:8px 10px 9px;font-size:19px;line-height:1.04;z-index:3}
+.fb.top{top:8px}.fb.bot{bottom:8px;right:8px}
+.fb .x{position:absolute;right:4px;top:4px;min-height:30px;min-width:30px;padding:2px 6px;font-size:9px;box-shadow:2px 2px 0 #000}
+.fbh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 36px 5px 0}
+.fbh>b{font:clamp(22px,3.4vw,30px)/1 'Press Start 2P',monospace;font-weight:400;color:var(--yel);text-shadow:3px 3px 0 #000}
+.fbh.good>b{color:var(--lime)}.fbh.bad>b{color:var(--bad)}
+.fbh span{font:10px/1.5 'Press Start 2P',monospace;color:#fff;flex:1 1 140px}
+.fbh small{display:block;font:18px/1 VT323,monospace;color:var(--mute);margin-top:2px}
+.fb ul{list-style:none;margin:0 0 6px;padding:0}
+.fb li{padding:1px 0 1px 20px;position:relative}
+.fb li::before{content:"";position:absolute;left:2px;top:7px;width:10px;height:10px;background:var(--good);box-shadow:2px 2px 0 #000}
+.fb li.bad::before{background:var(--bad)}
+.fb p{margin:0 0 5px}
+.fb .key{color:var(--cyan);font-size:.92em}
+.fb .tot{font:9px/1.6 'Press Start 2P',monospace;color:var(--lime);margin:4px 0 0}
+.bar{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar[hidden],#tip[hidden],.card[hidden],#whyWrap[hidden],.ini[hidden],.fb[hidden]{display:none}
+.bar .grow{flex:1 1 160px}
+.bar p{margin:0;color:var(--mute);flex:1 1 160px}
+.moves{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;width:100%}
+.moves button{padding:8px 3px;font-size:10px;min-height:44px}
+.moves #bHit{grid-column:span 2}
+.nb{display:none}
+.panel{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:0 6px 6px 0;scrollbar-color:var(--pink) #14002e}
+.panel .close{display:none}
+@media (max-width:900px) and (orientation:portrait){
+  .play{grid-template-columns:minmax(0,1fr);padding:8px}
+  .sitstrip{display:block}
+  .hud{gap:4px 9px;padding:6px 8px;font-size:9px;flex-wrap:nowrap}
+  .hud .lbl{display:none}
+  .hud .logo{display:none}
+  .hud #hScore{font-size:11px}
+  .hud button{font-size:8px;min-height:28px}
+  #tip{font-size:17px}
+  .fb{font-size:17px;right:8px;max-height:42%}
+  .fb.top{right:62px}
+  .moves{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .moves button{font-size:9px;min-height:42px;padding:6px 2px}
+  .bar button{min-height:42px;font-size:10px;padding:8px 10px}
+  .bar .grow{flex:1 1 90px}
+  .timer{flex:1 1 40px}
+  .nb{display:inline-block}
+  .panel{display:none}
+  body.notes .panel{display:flex;position:fixed;inset:8px;z-index:30;background:rgba(12,0,30,.97);border:3px solid var(--cyan);box-shadow:0 0 0 3px #000;padding:10px}
+  body.notes .panel .close{display:block}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .hud{padding:4px 10px;font-size:9px}
+  .moves{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .moves button,.bar button{min-height:38px;padding:4px 2px}
+  .play{padding:6px 8px;gap:8px}
+}
+</style>
+<main class="play">
+  <section class="stagewrap">
+    <div class="sitstrip" id="sitStrip"><b id="ssTitle">GET READY</b><span id="ssText"></span></div>
+    <div class="stage">
+      <canvas id="cv" aria-label="3D padel court. Your team is in orange at the front, the opponents in pink at the far end. Drag outside the court to turn the view."></canvas>
+      <div class="vbtns"><button type="button" class="cyan" id="bCam" title="Switch camera (C)">TV</button><button type="button" class="dark" id="bReset" title="Reset the view">Reset</button></div>
+      <div id="banner" role="status"></div>
+      <div class="fb" id="fb" hidden aria-live="polite"></div>
+      <div id="tip" hidden></div>
+    </div>
+    <div class="bar" id="barWait"><p id="waitText">WATCH THE RALLY…</p><button type="button" class="dark" id="bSkip">Skip ▶▶</button></div>
+    <div class="bar" id="barPlace" hidden>
+      <button type="button" class="dark" id="bHint">Hint -30%</button>
+      <button type="button" class="grow" id="bLock">Lock in ▶</button>
+    </div>
+    <div class="bar" id="barFb" hidden>
+      <button type="button" class="dark nb" id="bNotes1">Notes</button>
+      <button type="button" class="grow" id="bWatch">Watch the point ▶</button>
+    </div>
+    <div class="bar" id="barShot" hidden>
+      <div class="moves" role="group" aria-label="Choose your shot"><div id="moves" style="display:contents"></div><button type="button" id="bHit" disabled>Pick a shot</button></div>
+    </div>
+    <div class="bar" id="barDone" hidden>
+      <button type="button" class="cyan" id="bReplay">Replay</button>
+      <button type="button" class="dark nb" id="bNotes2">Notes</button>
+      <button type="button" class="grow" id="bNext">Next round ▶</button>
+    </div>
+  </section>
+
+  <style>
+  .card{background:var(--card);border:3px solid var(--pink);box-shadow:5px 5px 0 #000;padding:12px 14px}
+  .card h2{font:15px/1.4 'Press Start 2P',monospace;color:var(--yel);margin:4px 0 10px;text-shadow:2px 2px 0 #000}
+  .card h3{font:11px/1.4 'Press Start 2P',monospace;color:var(--cyan);margin:12px 0 6px}
+  .card p{margin:0 0 8px}
+  .kick{font:9px/1.4 'Press Start 2P',monospace;color:var(--mute);margin:0}
+  .how{color:var(--lime);border-top:2px dashed #5a2d9c;padding-top:8px;margin-bottom:0!important}
+  .score{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:2px dashed #5a2d9c;padding:6px 0}
+  .score span{font:10px 'Press Start 2P',monospace;color:var(--mute)}
+  .score b{font:18px 'Press Start 2P',monospace;color:var(--yel);font-weight:400}
+  .notes,.why{list-style:none;margin:6px 0 4px;padding:0}
+  .notes li{padding:3px 0 3px 22px;position:relative}
+  .notes li::before{content:"";position:absolute;left:2px;top:9px;width:11px;height:11px;background:var(--good);box-shadow:2px 2px 0 #000}
+  .notes li.bad::before{background:var(--bad)}
+  .why li{padding:5px 0;border-top:1px solid #3d1c74}
+  .why li:first-child{border-top:0}
+  .total{color:var(--lime)}
+  </style>
+  <aside class="panel" aria-live="polite">
+    <button type="button" class="dark close" id="bCloseNotes">Close notes ✕</button>
+    <div class="card">
+      <p class="kick" id="sTag">INSERT COIN</p>
+      <h2 id="sTitle">Padel position</h2>
+      <p id="sText">Press START to play.</p>
+      <p class="how" id="sHow"></p>
+    </div>
+    <div class="card" id="resCard" hidden>
+      <div class="score"><span>POSITION</span><b id="rPos">0</b></div>
+      <ul class="notes" id="rNotes"></ul>
+      <div id="whyWrap1"><h3>Why that spot</h3><ul class="why" id="rWhy"></ul></div>
+      <div id="shotWrap" hidden>
+        <div class="score"><span>SHOT</span><b id="rShot">-</b></div>
+        <ul class="notes" id="rShotNotes"></ul>
+        <div class="score"><span>BONUS</span><b id="rBonus">0</b></div>
+        <div class="score total"><span>ROUND</span><b id="rTotal">0</b></div>
+        <h3>Why that shot</h3>
+        <ul class="why" id="rWhy2"></ul>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<style>
+.screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow-y:auto;background:radial-gradient(90% 70% at 50% 30%,rgba(58,10,107,.86),rgba(10,0,24,.96))}
+.screen[hidden]{display:none}
+.box{width:min(720px,100%);text-align:center}
+.title{margin:0 0 6px;font:clamp(28px,7.5vw,64px)/1.05 'Press Start 2P',monospace;background:linear-gradient(#fff 0%,#a8fbff 38%,#ff2bd6 52%,#ffe600 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 #000) drop-shadow(0 0 12px rgba(255,43,214,.6))}
+.sub{font:clamp(12px,2.4vw,18px)/1.4 'Press Start 2P',monospace;color:var(--cyan);text-shadow:3px 3px 0 #000;margin:0 0 22px}
+.blink{font:14px 'Press Start 2P',monospace;color:var(--yel);animation:blink 1s steps(2) infinite;margin:0 0 18px}
+@keyframes blink{50%{opacity:0}}
+.tbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:22px}
+.tbtns button{font-size:14px;padding:16px 20px;min-width:240px}
+.opts{display:grid;gap:10px;justify-content:center;margin:0 auto 20px;max-width:560px}
+.opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.opt>span{font:10px 'Press Start 2P',monospace;color:var(--mute);min-width:9em;text-align:right}
+.opt button{min-height:38px;padding:6px 10px;font-size:10px;box-shadow:3px 3px 0 #000}
+.hs{background:rgba(0,0,0,.45);border:3px solid var(--cyan);padding:12px;max-width:420px;margin:0 auto;box-shadow:5px 5px 0 #000}
+.hs h3{font:11px 'Press Start 2P',monospace;color:var(--pink);margin:0 0 8px}
+.hs ol{margin:0;padding:0;list-style:none;font:11px/2 'Press Start 2P',monospace}
+.hs li{display:flex;justify-content:space-between;gap:12px;color:#fff}
+.hs li:nth-child(1){color:var(--yel)}
+.hs .none{color:var(--mute)}
+.tcard{background:var(--card);border:3px solid var(--pink);box-shadow:6px 6px 0 #000;padding:18px;text-align:left}
+.tcard h2{font:16px/1.4 'Press Start 2P',monospace;color:var(--yel);margin:0 0 12px}
+.tcard p{margin:0 0 10px;font-size:24px}
+.tcard .pip{font:10px 'Press Start 2P',monospace;color:var(--mute)}
+.tnav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.big{font:clamp(34px,7vw,60px)/1 'Press Start 2P',monospace;color:var(--yel);text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:rgba(0,0,0,.4);border:2px solid var(--cyan);padding:8px}
+.stats b{display:block;font:16px 'Press Start 2P',monospace;color:var(--lime);margin-bottom:6px}
+.bars{text-align:left;margin:10px 0}
+.brow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:3px 0}
+.brow i{display:block;height:14px;background:linear-gradient(90deg,var(--pink),var(--yel));box-shadow:2px 2px 0 #000}
+.brow .tr{background:#100030;border:2px solid #3d1c74}
+.brow em{font-style:normal;text-align:right;color:var(--yel)}
+.ini{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px 0}
+@media (max-width:600px){.brow{grid-template-columns:minmax(0,44%) minmax(0,1fr) 2.4em;gap:8px;font-size:19px}.stats b{font-size:13px}.stats{font-size:18px}.big{font-size:34px}}
+@media (max-height:760px){.sub{margin-bottom:12px}.blink{margin-bottom:10px}.tbtns{margin-bottom:14px;gap:10px}.tbtns button{padding:12px 16px}.opts{gap:6px;margin-bottom:12px}.big{margin:4px 0}.stats{margin:8px 0}}
+.ini input{width:6.5em;font:22px 'Press Start 2P',monospace;text-align:center;text-transform:uppercase;background:#000;color:var(--yel);border:3px solid var(--cyan);padding:8px}
+</style>
+<div class="screen" id="title">
+  <div class="box">
+    <p class="sub">★ 1 PLAYER · 2 RACKETS ★</p>
+    <h1 class="title">PADEL<br>POSITION</h1>
+    <p class="sub">ARCADE EDITION</p>
+    <p class="blink">PRESS START</p>
+    <div class="tbtns">
+      <button type="button" id="bStart">Start</button>
+      <button type="button" class="pink" id="bTut">Start with tutorial</button>
+    </div>
+    <div class="opts">
+      <div class="opt"><span>ROUNDS</span><button type="button" data-o="rounds" data-v="5">5</button><button type="button" data-o="rounds" data-v="10" aria-pressed="true">10</button><button type="button" data-o="rounds" data-v="20">20</button></div>
+      <div class="opt"><span>SWAP SIDES</span><button type="button" data-o="swap" data-v="1">Every round</button><button type="button" data-o="swap" data-v="2" aria-pressed="true">Every 2</button><button type="button" data-o="swap" data-v="3">Every 3</button></div>
+      <div class="opt"><span>MODE</span><button type="button" data-o="mode" data-v="arcade" aria-pressed="true">Arcade 20s</button><button type="button" data-o="mode" data-v="practice">Practice, no clock</button></div>
+    </div>
+    <div class="hs"><h3>HIGH SCORES</h3><ol id="hsList"></ol></div>
+  </div>
+</div>
+
+<div class="screen" id="tut" hidden>
+  <div class="box">
+    <div class="tcard">
+      <p class="pip" id="tPip">1 / 4</p>
+      <h2 id="tH"></h2>
+      <div id="tBody"></div>
+      <div class="tnav"><button type="button" class="dark" id="tBack">◀ Back</button><button type="button" id="tNext">Next ▶</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="over" hidden>
+  <div class="box">
+    <p class="sub">GAME OVER</p>
+    <p class="big" id="oScore">000000</p>
+    <p class="sub" id="oRank">SOLID PARTNER</p>
+    <div class="stats">
+      <div><b id="oPos">0.0m</b>avg. from best spot</div>
+      <div><b id="oMove">0%</b>right shot</div>
+      <div><b id="oAim">0.0m</b>avg. aim miss</div>
+    </div>
+    <div class="bars" id="oBars"></div>
+    <form class="ini" id="iniForm" hidden><label for="ini" class="px" style="font-size:10px">NEW HIGH SCORE! INITIALS</label><input id="ini" maxlength="3" autocomplete="off" spellcheck="false"><button type="submit">OK</button></form>
+    <div class="hs"><h3>HIGH SCORES</h3><ol id="hsList2"></ol></div>
+    <div class="tbtns" style="margin-top:18px"><button type="button" id="bAgain">Play again</button><button type="button" class="pink" id="bTitle">Title</button></div>
+  </div>
+</div>
+
+<script>
+{
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const NET=10, GRAV=9.81;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const mix=(p,q,t)=>({x:lerp(p.x,q.x,t),y:lerp(p.y,q.y,t)});
+const other=r=>r==='L'?'R':'L';
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}};
+const lerp3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+// court coordinates: x 0..10 across, y 0..20 along (opponents' back wall at y=0, your back wall at y=20, net at y=10)
+const W3=(x,y,z)=>[x-5,NET-y,z||0];
+const SIDE={L:'LEFT',R:'RIGHT'}, SIDEFULL={L:'left side (revés)',R:'right side (drive)'};
+
+/* ================= situations ================= */
+const TYPES={
+  lob:{title:'Lob over their heads',mode:'attack',depth:2.75,corner:true,bd:[8.6,9.3],od:[5.2,6.8],sd:[7.6,8.4],os:'net',hz:.9,
+    text:h=>`${h.W} lifted a deep lob over both opponents, who were up at the net. ${cap(h.O)} has had to turn and chase it into the back corner, and will play it off the glass.`,
+    d1:'A good lob is your ticket to the net. While they turn and chase it, you both move forward together and take the net.',
+    d2:'Stop about 2.5–3 m from the net: close enough to volley, far enough back to cover the counter-lob that usually comes out of the corner.'},
+  pressure:{title:'Pinned in the corner',mode:'attack',depth:2.0,corner:true,bd:[8.7,9.3],od:[7.2,8.4],sd:[2.6,3.0],os:'back',hz:.35,
+    text:h=>`${h.W} punched a low volley deep into the corner. ${cap(h.O)} is stretched, digging the ball out low off the glass, and can't hit it hard.`,
+    d1:'They are under pressure, so expect a weak, floating reply. Close in to about 2 m from the net so you can finish it before it drops.',
+    d2:"Don't press right up against the net: even a weak lob would get over you, and you need a little space to react."},
+  neutral:{title:'They have time',mode:'attack',depth:3.0,bx:[1.4,8.6],bd:[7.2,8.2],od:[7.2,8.4],sd:[2.3,2.7],os:'back',hz:1.0,
+    text:h=>`${h.P} volley landed mid-court and sat up. ${cap(h.O)} is balanced with time on the ball: they could drive it hard or lob.`,
+    d1:'You keep the net, but they have time, so give yourself time too: sit about 3 m off the net.',
+    d2:'From there a hard drive does not rush you, and you are one quick step from an overhead if they lob.'},
+  netduel:{title:'They own the net',mode:'defend',depth:8.0,bx:[1.2,8.8],bd:[2.4,3.2],od:[2.4,3.2],sd:[7.4,8.2],os:'netside',hz:1.1,
+    text:h=>`Both opponents are at the net. ${h.W} drove a ball through at a comfortable height and ${h.O} is about to volley it.`,
+    d1:'When they hold the net, you defend from the back: about 2 m in front of the back glass, a step behind the service line.',
+    d2:'From there deep volleys come off the glass to you, and you are still close enough to chase down a short one.'},
+  overhead:{title:'Short lob, overhead coming',mode:'defend',depth:8.5,bx:[2.0,8.0],bd:[4.6,5.8],od:[2.6,3.4],sd:[5.8,6.4],os:'net',hz:2.6,high:true,
+    text:h=>`${h.P} lob fell short, and your team started drifting forward. ${cap(h.O)} is under it near their service line, lining up a bandeja.`,
+    d1:'A short lob means they are attacking, so get back. Defend from about 1.5 m in front of the back glass.',
+    d2:"Their overhead will bounce deep and come off the back glass. Being deep gives you room to play the rebound instead of having it bounce at your feet in no man's land."},
+  chiquita:{title:'Ball at their feet',mode:'defend',depth:7.0,bx:[1.5,8.5],bd:[3.4,4.4],od:[2.6,3.2],sd:[7.8,8.4],os:'coming',hz:.35,
+    text:h=>`${h.W} played a soft, dipping chiquita at the feet of ${h.O}, who was coming in to the net. They'll have to volley it up from below net height.`,
+    d1:"A ball they must hit upwards can't hurt you, so step up to the service line together, ready to pounce on the soft reply.",
+    d2:"Don't go further than that yet: if they dig out a good deep volley, you still want time to play it."},
+};
+const HINT={attack:'This is an attacking moment: your team belongs at the net.',defend:'You are defending: your team belongs at the back.',chiquita:'They have to hit upwards: your team can step forward from the back.'};
+
+/* ================= positioning model ================= */
+function idealFor(s){
+  const t=clamp((s.H.x-5)/4,-1,1), a=Math.abs(t);
+  const P=s.mode==='attack'?{b:2.75,l:.7,m:1.4}:{b:2.6,l:.6,m:1.2};
+  const ld=P.b-P.l*a, md=P.b+P.m*a, side=s.H.x<5?'L':'R', y=NET+s.depth;
+  const id=side==='L'?{L:{x:ld,y},R:{x:10-md,y}}:{R:{x:10-ld,y},L:{x:md,y}};
+  id.side=side; id.a=a; return id;
+}
+const oppSpot=H=>({x:Math.min(9.8,H.x+.9),y:H.y-.55});       // opponent standing so the racket meets the ball at H
+const ourSpot=(Q,oh)=>oh?{x:clamp(Q.x-.21,.2,9.8),y:Q.y+.2}:{x:clamp(Q.x-.9,.2,9.8),y:Math.min(19.8,Q.y+.55)};
+function makeScn(type,role){
+  const T=TYPES[type];
+  const bx=T.corner?(Math.random()<.5?rnd(.8,2.0):rnd(8.0,9.2)):rnd(T.bx[0],T.bx[1]);
+  const H={x:bx,y:NET-rnd(T.bd[0],T.bd[1])};
+  const O2={x:bx<5?rnd(6.4,7.8):rnd(2.2,3.6),y:NET-rnd(T.od[0],T.od[1])};
+  const sd=rnd(T.sd[0],T.sd[1]);
+  const start={L:{x:rnd(2.1,3.1),y:NET+sd+rnd(-.25,.25)},R:{x:rnd(6.9,7.9),y:NET+sd+rnd(-.25,.25)}};
+  const hitter=Math.random()<.5?role:other(role);
+  const hs=oppSpot(H);
+  const o1s=T.os==='net'?{x:lerp(hs.x,5,.35),y:NET-2.8}:T.os==='back'?{x:lerp(hs.x,5,.4),y:NET-7.8}:T.os==='netside'?{x:lerp(hs.x,5,.35),y:hs.y}:{x:hs.x,y:NET-6.4};
+  const o2s=T.os==='net'?{x:O2.x,y:NET-2.8}:{...O2};
+  const s={type,mode:T.mode,depth:T.depth,H,O2,start,hitter,role,high:!!T.high,hint:false,hz:T.hz,o1s,o2s};
+  s.ideal=idealFor(s); s.guess={...start[role]};
+  return s;
+}
+function ext(a,b,y){const k=(y-a.y)/((b.y-a.y)||1e-6);return{x:clamp(a.x+(b.x-a.x)*k,.25,9.75),y};}
+function shotsFor(s){
+  const id=s.ideal, sd=id.side, lp=id[sd], mp=id[other(sd)], dw=sd==='L'?-1:1, H=s.H;
+  const y=NET+s.depth, sep=Math.abs(lp.x-mp.x), mo=Math.min(1.3,sep/2), wide=id.a<.2;
+  const nLine=wide?`wide down your ${dw<0?'left':'right'}`:'down the line';
+  const nCross=wide?`wide down your ${dw<0?'right':'left'}`:'cross-court';
+  const out=[];
+  const drive=(id_,name,I,gap)=>{const E=ext(H,I,19.55);out.push({id:id_,kind:'drive',name,gap,pts:[H,I,E],win:[NET+.8,NET+4.3],R:2.1,w:3});};
+  const deep=(id_,name,I,b,gap)=>{const B=ext(H,I,NET+b),Wp=ext(H,I,19.75),Rb={x:clamp(Wp.x+(Wp.x-B.x)*.15,.25,9.75),y:19.75-1.7};
+    out.push({id:id_,kind:'deep',name,gap,b,pts:[H,B,Wp,Rb],win:[NET+b+.8,19.8],R:2.3,w:3});};
+  if(s.mode==='attack'){
+    drive('line',`a drive ${nLine}`,{x:lp.x+dw*1.0,y},'the line was left open');
+    drive('middle','a drive through the middle',{x:mp.x+dw*mo,y},'the middle was left open');
+    drive('cross',`a drive ${nCross}`,{x:mp.x-dw*1.0,y},'the wide ball was left open');
+    for(const r of ['L','R'])drive('zone'+r,'a drive straight into your zone',{x:id[r].x,y},'your zone was left empty');
+    const ld=s.type==='pressure'?4.0:s.type==='neutral'?5.3:5.0;
+    const I={x:lp.x-dw*.4,y:NET+ld};
+    out.push({id:'lob',kind:'lob',name:s.type==='pressure'?'a scrambled lob':'a lob over your heads',gap:'nobody could get under the lob',pts:[H,ext(H,I,NET+(s.type==='pressure'?6.5:8.6))],win:[I.y-.25,I.y+.25],R:3.0,w:2});
+    for(const [k,p] of [['short',lp],['short2',mp]]){const I2={x:p.x+(k==='short'?-dw:dw)*.3,y:NET+3.8};
+      out.push({id:k,kind:'short',name:'a soft dipping ball',gap:'the ball dropped short in front of you',pts:[H,I2,{x:I2.x,y:I2.y+.8}],win:[I2.y-.4,I2.y+.4],R:2.4,w:1});}
+  } else {
+    const b=s.type==='overhead'?7.3:s.type==='chiquita'?6.3:6.5;
+    const verb=s.type==='overhead'?'bandeja':'volley';
+    deep('line',`a deep ${verb} ${nLine}`,{x:lp.x+dw*1.0,y},b,'the line was left open');
+    deep('middle',`a deep ${verb} through the middle`,{x:mp.x+dw*mo,y},b,'the middle was left open');
+    deep('cross',`a deep ${verb} ${nCross}`,{x:mp.x-dw*1.1,y},b,'the wide ball was left open');
+    for(const r of ['L','R'])deep('zone'+r,`a deep ${verb} straight into your zone`,{x:id[r].x,y},b,'your zone was left empty');
+    const drop=(id_,name,I,R)=>{const B1=ext(H,I,NET+3.0);out.push({id:id_,kind:'drop',name,gap:'the short ball was left open',pts:[H,B1,I,{x:I.x,y:I.y+.6}],win:[I.y-.3,I.y+.5],R,w:1});};
+    if(s.type==='netduel') drop('drop','a short drop volley',{x:lp.x-dw*.3,y:NET+5.2},3.6);
+    if(s.type==='chiquita'){drop('soft','a soft volley into the middle',{x:mp.x+dw*1.0,y:NET+5.5},2.6);drop('angle','a short angled volley',{x:lp.x+dw*.6,y:NET+5.4},2.6);}
+  }
+  return out;
+}
+function nearest(pts,P,win){
+  let best=null,bd=1e9;
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i],b=pts[i+1],vx=b.x-a.x,vy=b.y-a.y;
+    let t0=0,t1=1;
+    if(Math.abs(vy)<1e-9){if(a.y<win[0]||a.y>win[1])continue;}
+    else{let ta=(win[0]-a.y)/vy,tb=(win[1]-a.y)/vy;if(ta>tb)[ta,tb]=[tb,ta];t0=Math.max(0,ta);t1=Math.min(1,tb);if(t0>t1)continue;}
+    const L2=vx*vx+vy*vy;
+    let t=L2?((P.x-a.x)*vx+(P.y-a.y)*vy)/L2:0;t=clamp(t,t0,t1);
+    const q={x:a.x+vx*t,y:a.y+vy*t,seg:i,t},d=dist(P,q);
+    if(d<bd){bd=d;best=q;}
+  }
+  return best;
+}
+function cover(P,sh,mode){
+  const dep=P.y-NET, Q=nearest(sh.pts,P,sh.win)||nearest(sh.pts,P,[-99,99]);
+  const d=dist(P,Q);
+  let ok=d<=sh.R, why='';
+  if(mode==='attack'){
+    if(dep>=6.5&&sh.kind!=='lob'){ok=false;why='split';}
+    else if(dep>4.3&&(sh.kind==='drive'||sh.kind==='short')){ok=false;why='nml';}
+  } else if(sh.kind==='deep'){
+    if(dep<sh.b-.3){ok=false;why='feet';}
+    else if(dep>9.4){ok=false;why='glass';}
+  }
+  if(!ok&&!why) why=sh.kind==='lob'&&P.y<Q.y-1.2?'lob':sh.kind==='drop'&&P.y>Q.y+1.2?'short':'reach';
+  return{ok,d,why,Q};
+}
+function decide(s){
+  const shots=shotsFor(s), role=s.role, pr=other(role), id=s.ideal;
+  const rows=shots.map(sh=>{
+    const cy=cover(s.guess,sh,s.mode), cp=cover(id[pr],sh,s.mode), ok=cy.ok||cp.ok;
+    const sp=['split','nml','feet','glass'].includes(cy.why)?3:0;
+    return{sh,cy,ok,m:ok?-1:sp+Math.min(cy.d-sh.R,cp.d-sh.R)};
+  });
+  const bad=rows.filter(r=>!r.ok).sort((a,b)=>b.m-a.m);
+  let pick,exploit=false;
+  if(bad.length){pick=bad[0];exploit=true;}
+  else{
+    const mine=rows.filter(r=>{const a=cover(id[role],r.sh,s.mode),b=cover(id[pr],r.sh,s.mode);return a.ok&&(!b.ok||a.d<=b.d);});
+    const pool=mine.length?mine:rows,tot=pool.reduce((n,r)=>n+r.sh.w,0);
+    let k=Math.random()*tot;pick=pool.find(r=>(k-=r.sh.w)<0)||pool[0];
+  }
+  const sh=pick.sh,cL=cover(id.L,sh,s.mode),cR=cover(id.R,sh,s.mode);
+  const coverer=(cL.ok&&(!cR.ok||cL.d<=cR.d))||(!cL.ok&&!cR.ok&&cL.d<cR.d)?'L':'R';
+  return{exploit,shot:sh.id,why:pick.cy.why,d:pick.cy.d,coverer};
+}
+const posPts=d=>d<=.35?100:Math.max(0,Math.round(100*(1-(d-.35)/3)));
+const rateLabel=p=>p>=90?'PERFECT':p>=70?'GREAT':p>=45?'GOOD':p>=20?'CLOSE':'MISS';
+const REASON={
+  split:'You stayed back while your partner went to the net. That split leaves a hole they can hit straight through.',
+  nml:"You're stuck in no man's land, so the ball dips at your feet and you can't volley it cleanly.",
+  feet:'You were too far forward, so the ball bounced at your feet before you could react.',
+  glass:'You were jammed against the back glass, with no room to play the rebound.',
+  lob:'You were too close to the net, so the lob sailed over your head.',
+  short:'You were too deep, so the short ball died before you could get there.'};
+function spotNotes(s){
+  const g=s.guess,I=s.ideal[s.role],gd=g.y-NET,idp=I.y-NET,dd=gd-idp,lat=(g.x-I.x)*(s.role==='L'?-1:1),out=[];
+  const zone=d=>d<4.3?'net':d<6.7?'nml':'back',zn={net:'at the net',nml:"in no man's land",back:'at the back'};
+  const want=s.mode==='attack'?'the net':s.type==='chiquita'?'the service line':'the back';
+  if(zone(gd)!==zone(idp))out.push(['bad',`Wrong zone: you were ${zn[zone(gd)]}, but this ball calls for ${want}.`]);
+  out.push(Math.abs(dd)<.5?['good','Depth: spot on.']:['bad',`Depth: ${f1(Math.abs(dd))} m too ${dd<0?'close to the net':'far back'}.`]);
+  out.push(Math.abs(lat)<.5?['good','Width: spot on.']:['bad',`Width: ${f1(Math.abs(lat))} m too ${lat>0?'wide, towards the side wall':'far into the middle'}.`]);
+  if((s.role==='L'&&g.x>5.2)||(s.role==='R'&&g.x<4.8))out.push(['bad',"You crossed into your partner's half."]);
+  return out;
+}
+function whyList(s){
+  const T=TYPES[s.type],id=s.ideal,sd=id.side,arr=[T.d1,T.d2];
+  if(id.a<.2)arr.push('The ball is near the middle of their court, so you each stay central in your own half, tucked in a little to close the gap between you.');
+  else{
+    const sw=sd==='L'?'left':'right',ow=sd==='L'?'right':'left';
+    const give=s.mode==='attack'?'it has the furthest to travel, so it gives you the most time':'it has the furthest to travel and the side glass brings it back to you';
+    arr.push(`The ball is on your ${sw} side, so the whole team slides ${sw}. The ${sw}-side player guards the line; the ${ow}-side player steps in to close the middle, where most winners go. The wide cross-court ball is the one you can give away: ${give}.`);
+    arr.push(s.role===sd?`On this ball you're the ${sw}-side player, so the line is your job.`:`On this ball you're the ${ow}-side player, so the middle is your job.`);
+  }
+  arr.push(`Move as a pair: level with each other and about ${f1(Math.abs(id.L.x-id.R.x))} m apart, as if tied together by a rope.`);
+  return arr;
+}
+
+/* ================= shot choice: which move and where to aim ================= */
+const MOVES=[{id:'lob',n:'Lob'},{id:'chiquita',n:'Chiquita'},{id:'drive',n:'Drive'},{id:'volley',n:'Volley'},{id:'bandeja',n:'Bandeja'},{id:'smash',n:'Smash'}];
+const MN=Object.fromEntries(MOVES.map(m=>[m.id,m.n]));
+function bestShot(s,kind,Q){
+  const mid=clamp((s.H.x+s.O2.x)/2,3,7), cross=Q.x<5?7.4:2.6, side=Q.x<5?7.9:2.1;
+  if(s.mode==='attack'&&kind==='lob'){
+    if(s.type==='pressure') return{move:'smash',target:{x:mid,y:NET-5.5},alt:{bandeja:30},
+      why:'Their lob is short and weak, close to the net: SMASH it. Hit down hard around their service line, between them, so the bounce kicks high off the back glass.'};
+    return{move:'bandeja',target:{x:side,y:NET-8.2},alt:{smash:20},
+      why:'A lob you can reach but not kill: play a BANDEJA. It keeps you at the net. Slice it deep into the back corner, cross-court, so it dies low off the side glass.'};
+  }
+  if(s.mode==='attack') return{move:'volley',target:{x:mid,y:NET-8.0},alt:{},
+    why:kind==='short'?"It's dipping at your feet, so don't go for a winner. Get low, VOLLEY it back deep through the middle and keep the net."
+      :"You're at the net and the ball hasn't bounced: VOLLEY. Send it deep through the middle: it keeps them pinned at the back and makes them hesitate over who takes it."};
+  if(s.type==='chiquita'&&kind==='drop') return{move:'drive',target:{x:clamp(mid,3.5,6.5),y:NET-3.0},alt:{volley:35},
+    why:'They had to volley up, so the ball floats: attack it. DRIVE it low and hard through the middle at their feet, then follow it in to the net.'};
+  return{move:'lob',target:{x:cross,y:NET-8.4},alt:{chiquita:30},
+    why:"Both opponents are at the net, so LOB over them. Go cross-court, the longest distance, and land it in the last 2 m before their back glass. Then move up together and take the net."};
+}
+function moveVerdict(s,kind,hq,chosen,best){
+  if(!chosen) return 'Time ran out before you picked a shot.';
+  if(chosen===best.move) return `${MN[chosen]}: the right call.`;
+  const a=s.mode==='attack';
+  if((chosen==='smash'||chosen==='bandeja')&&hq<1.7) return `A ${MN[chosen].toLowerCase()} needs a ball above your head, and this one isn't.`;
+  if(chosen==='volley'&&kind==='deep') return "This ball has bounced off the glass, so it isn't a volley.";
+  if(chosen==='bandeja'&&s.type==='pressure') return 'Safe, but this lob was short enough to finish with a smash.';
+  if(chosen==='smash'&&kind==='lob') return "Only smash a lob you're well under. This one keeps going, so the bandeja is the percentage shot.";
+  if(a&&(chosen==='lob'||chosen==='chiquita')) return "That's a shot from the back. At the net, keep the pressure on and take the ball early.";
+  if(a&&chosen==='drive') return 'Letting it drop at the net leaves it at your feet. Take it out of the air.';
+  if(chosen==='chiquita') return best.move==='drive'?'Too soft: this floating ball is there to be attacked.':'A chiquita can work when the ball is low, but here the lob is the safer way to win back the net.';
+  if(chosen==='volley') return best.move==='drive'?'If you can take it in the air a volley works too, but attacking it low is the move.':'A volley from there just feeds two net players. Lob over them instead.';
+  if(chosen==='drive') return 'A hard drive at two net players usually comes straight back at you. Lob them instead.';
+  if(chosen==='lob') return 'They are at the net but the ball is begging to be attacked. Hit it low instead.';
+  return 'Not the best choice here.';
+}
+const aimPts=d=>d<=.8?50:Math.max(0,Math.round(50*(1-(d-.8)/3.2)));
+
+/* ================= sound ================= */
+let AC=null, sound=true;
+function audioInit(){ if(AC) return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+function tone(f,d,type='square',v=.05,slide=1,at=0){
+  if(!AC||!sound) return;
+  try{ const t=AC.currentTime+at, o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t); if(slide!==1) o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }catch(e){}
+}
+const SFX={
+  blip:()=>tone(880,.06),
+  hit:()=>{tone(320,.07,'square',.06,.45);tone(1400,.03,'triangle',.03)},
+  bounce:()=>tone(200,.05,'triangle',.05,.7),
+  start:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.12,'square',.05,1,i*.09)),
+  good:()=>[659,784,988,1319].forEach((f,i)=>tone(f,.1,'square',.05,1,i*.07)),
+  ok:()=>[523,659].forEach((f,i)=>tone(f,.12,'square',.05,1,i*.1)),
+  bad:()=>tone(130,.35,'sawtooth',.06,.6),
+  decide:()=>{tone(988,.08);tone(988,.08,'square',.05,1,.14)},
+  swap:()=>[784,523,784,523].forEach((f,i)=>tone(f,.08,'square',.05,1,i*.08)),
+};
+
+/* ================= game state ================= */
+let S={settings:{rounds:10,swap:2,mode:'arcade'},phase:'title',round:0,score:0,combo:0,firstRole:'L',hist:[],scn:null,res:null,res2:null,bag:[],last:null,tut:false,choice:{move:null,aim:null}};
+let animTok=0, speedMul=1, camKey='tv';
+function setSpeed(v){speedMul=v;const b=document.getElementById('bSkip');if(b)b.textContent=v>1?'Normal ▶':'Skip ▶▶';}
+const roleFor=r=>Math.floor((r-1)/S.settings.swap)%2===0?S.firstRole:other(S.firstRole);
+function nextType(){
+  if(S.tut&&S.round===1) return S.last='lob';
+  if(S.tut&&S.round===2) return S.last='netduel';
+  if(!S.bag.length){S.bag=Object.keys(TYPES).sort(()=>Math.random()-.5);if(S.bag[0]===S.last)S.bag.push(S.bag.shift());}
+  return S.last=S.bag.shift();
+}
+
+/* ================= world: players, ball, marks ================= */
+const PL={};
+function mkPlayer(k,team){PL[k]={k,team,x:5,y:15,th:team==='us'?0:Math.PI,tgt:null,spd:5,run:0,moving:false,sw:null,crouch:.06,tag:''};}
+mkPlayer('you','us');mkPlayer('partner','us');mkPlayer('o1','them');mkPlayer('o2','them');
+const BALL={p:null,trail:[]}, GHOST={p:null,trail:[]};
+let MARK={}, PATHS=[], PILLS=[];
+function place(k,p){const P=PL[k];P.x=p.x;P.y=p.y;P.tgt=null;P.moving=false;}
+function goTo(k,p,spd){const P=PL[k];P.tgt={x:p.x,y:p.y};P.spd=spd||5;}
+function swing(k,kind,hold){PL[k].sw={kind,t:hold?.12:.12,hold:!!hold,dur:.42};}
+function release(k){const P=PL[k];if(P.sw){P.sw.hold=false;}else P.sw={kind:'fh',t:.12,hold:false,dur:.42};}
+
+/* ================= camera and projection ================= */
+// The camera orbits a target: yaw turns around the court, pitch is the height angle, zoom scales the fitted picture.
+const PRE={tv:{yaw:0,pitch:.454,dist:21,tg:[0,-.6,0]},tvTall:{yaw:0,pitch:.93,dist:20.5,tg:[0,-.4,0]},sky:{yaw:0,pitch:1.47,dist:30,tg:[0,-.2,0]}};
+let CS={yaw:.8,pitch:.37,dist:19.5,zoom:1,tg:[0,0,.4]}, CD=null, camCustom=false, VW=null;
+// a tall phone screen gets a steeper TV camera so the court fills more of it
+function preset(){return camKey==='sky'?PRE.sky:CH>CW*1.15?PRE.tvTall:PRE.tv;}
+const camCopy=c=>({yaw:c.yaw,pitch:c.pitch,dist:c.dist,zoom:c.zoom??1,tg:c.tg.slice()});
+function camEye(c){const cp=Math.cos(c.pitch);return V.add(c.tg,[Math.sin(c.yaw)*cp*c.dist,-Math.cos(c.yaw)*cp*c.dist,Math.sin(c.pitch)*c.dist]);}
+function makeView(w,h){
+  const eye=camEye(CS),f=V.norm(V.sub(CS.tg,eye)),r=V.norm(V.cross(f,[0,0,1])),u=V.cross(r,f);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const x of [-5.5,5.5])for(const y of [-10.5,10.5])for(const z of [0,3.2]){const d=V.sub([x,y,z],eye),zz=V.dot(d,f);if(zz<.5)continue;const a=V.dot(d,r)/zz,b=V.dot(d,u)/zz;x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b);}
+  const m=Math.max(12,Math.min(w,h)*.035), F=Math.min((w-2*m)/(x1-x0),(h-2*m)/(y1-y0))*CS.zoom;
+  const cx=w/2-F*(x0+x1)/2, cy=h/2+F*(y0+y1)/2;
+  return{eye,f,r,u,F,cx,cy,w,h,
+    proj(p){const d=V.sub(p,eye),z=V.dot(d,f);return{x:cx+V.dot(d,r)*F/z,y:cy-V.dot(d,u)*F/z,z};},
+    ray(px,py){return V.norm(V.add(f,V.add(V.mul(r,(px-cx)/F),V.mul(u,(cy-py)/F))));}};
+}
+const NEAR=.3, camZ=(p)=>V.dot(V.sub(p,VW.eye),VW.f);
+function seg(ctx,a,b){
+  let za=camZ(a),zb=camZ(b); if(za<NEAR&&zb<NEAR) return;
+  if(za<NEAR) a=lerp3(a,b,(NEAR-za)/(zb-za)); else if(zb<NEAR) b=lerp3(b,a,(NEAR-zb)/(za-zb));
+  const pa=VW.proj(a),pb=VW.proj(b); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y);
+}
+function poly(ctx,pts){
+  const out=[];
+  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],za=camZ(a),zb=camZ(b);if(za>=NEAR)out.push(a);if((za>=NEAR)!==(zb>=NEAR))out.push(lerp3(a,b,(NEAR-za)/(zb-za)));}
+  if(out.length<3) return false;
+  out.forEach((p,i)=>{const q=VW.proj(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}); ctx.closePath(); return true;
+}
+const ring=(c,r,n=36)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a),c[2]];});
+function pick(e){
+  if(!VW) return null; const rc=cv.getBoundingClientRect(), d=VW.ray(e.clientX-rc.left,e.clientY-rc.top);
+  if(d[2]>=-1e-4) return null; const t=-VW.eye[2]/d[2], P=V.add(VW.eye,V.mul(d,t));
+  return{x:P[0]+5,y:NET-P[1]};
+}
+
+/* ================= drawing ================= */
+const cv=$('cv'), ctx=cv.getContext('2d');
+let CW=0,CH=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);}
+const ro=new ResizeObserver(resize); ro.observe(cv);
+const STARS=Array.from({length:70},()=>[Math.random(),Math.random()*.45,Math.random()]);
+const CROWD=Array.from({length:150},(_,i)=>({u:Math.random(),v:Math.random(),c:['#ff2bd6','#00f0ff','#ffe600','#c6ff00','#ff8a00','#ffffff'][i%6]}));
+function drawBackdrop(){
+  const g=ctx.createLinearGradient(0,0,0,CH);
+  g.addColorStop(0,'#090024');g.addColorStop(.45,'#2a0656');g.addColorStop(1,'#12002b');
+  ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
+  ctx.fillStyle='#fff';
+  for(const [u,v,s] of STARS){ctx.globalAlpha=.25+.5*s;ctx.fillRect(u*CW,v*CH,s>.8?2:1,s>.8?2:1);}
+  ctx.globalAlpha=1;
+  // neon floor grid around the court
+  ctx.lineWidth=1;
+  for(let i=-14;i<=14;i++){const x=i*2.5;ctx.strokeStyle=`rgba(255,43,214,${.28-.012*Math.abs(i)})`;ctx.beginPath();seg(ctx,[x,-40,0],[x,40,0]);ctx.stroke();}
+  for(let j=-16;j<=16;j++){const y=j*2.5;ctx.strokeStyle=`rgba(0,240,255,${.22-.01*Math.abs(j)})`;ctx.beginPath();seg(ctx,[-35,y,0],[35,y,0]);ctx.stroke();}
+  // stand and crowd behind the far glass
+  ctx.fillStyle='#160438';ctx.beginPath();if(poly(ctx,[[-8,11.5,0],[8,11.5,0],[8,15,4.2],[-8,15,4.2]]))ctx.fill();
+  for(const c of CROWD){const p=[-7.6+c.u*15.2,11.9+c.v*2.9,.35+c.v*3.6];if(camZ(p)<NEAR)continue;const q=VW.proj(p),s=Math.max(1.5,.16*VW.F/q.z);ctx.fillStyle=c.c;ctx.globalAlpha=.75;ctx.fillRect(q.x-s/2,q.y-s/2,s,s);}
+  ctx.globalAlpha=1;
+}
+function drawCourt(){
+  ctx.fillStyle='#1f48ff';ctx.beginPath();if(poly(ctx,[[-5,-10,0],[5,-10,0],[5,10,0],[-5,10,0]]))ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.05)';
+  for(let i=0;i<20;i+=2){ctx.beginPath();if(poly(ctx,[[-5,-10+i,0],[5,-10+i,0],[5,-9+i,0],[-5,-9+i,0]]))ctx.fill();}
+  ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,VW.F*.004);ctx.beginPath();
+  for(const y of [-6.95,6.95])seg(ctx,[-5,y,0],[5,y,0]);
+  seg(ctx,[0,-7.15,0],[0,7.15,0]);
+  [[-5,-10],[5,-10],[5,10],[-5,10],[-5,-10]].reduce((a,b)=>(seg(ctx,[a[0],a[1],0],[b[0],b[1],0]),b));
+  ctx.stroke();
+  if(MARK.zones){
+    const Z=[[0,4.3,'rgba(0,240,255,.13)','NET ZONE'],[4.3,6.7,'rgba(255,77,109,.22)',"NO MAN'S LAND"],[6.7,10,'rgba(198,255,0,.10)','DEFENCE']];
+    for(const [a,b,c,t] of Z){ctx.fillStyle=c;ctx.beginPath();if(poly(ctx,[[-5,-a,.004],[5,-a,.004],[5,-b,.004],[-5,-b,.004]]))ctx.fill();
+      if(S.phase!=='shot'&&S.phase!=='shotplay')PILLS.push({p:[-5.6,-(a+b)/2,0],t,bg:'rgba(0,0,0,.65)',fg:'#fff',small:true,align:'right'});}
+  }
+}
+function drawWalls(near){
+  const e=VW.eye;
+  const pane=(pts,isNear)=>{if(isNear!==near)return;ctx.beginPath();if(!poly(ctx,pts))return;if(!isNear){ctx.fillStyle='rgba(0,240,255,.07)';ctx.fill();}ctx.strokeStyle=isNear?'rgba(0,240,255,.35)':'rgba(0,240,255,.75)';ctx.lineWidth=1.5;ctx.stroke();};
+  for(const sy of [-1,1]){
+    pane([[-5,sy*10,0],[5,sy*10,0],[5,sy*10,3],[-5,sy*10,3]],sy*e[1]>10);
+    for(const sx of [-1,1]) pane([[sx*5,sy*10,0],[sx*5,sy*10,3],[sx*5,sy*8,3],[sx*5,sy*6,2],[sx*5,sy*6,0]],sx*e[0]>5);
+  }
+  if(!near){
+    ctx.strokeStyle='rgba(0,240,255,.35)';ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.beginPath();
+    for(const sx of [-1,1]){seg(ctx,[sx*5,-6,2],[sx*5,-6,3]);seg(ctx,[sx*5,-6,3],[sx*5,6,3]);seg(ctx,[sx*5,6,3],[sx*5,6,2]);for(let y=-5;y<=5;y+=2.5)seg(ctx,[sx*5,y,0],[sx*5,y,3]);}
+    for(const sy of [-1,1])seg(ctx,[-5,sy*10,4],[5,sy*10,4]);
+    ctx.stroke();ctx.setLineDash([]);
+  }
+}
+function drawNet(){
+  const top=[];for(let i=0;i<=20;i++){const x=-5.2+i*.52;top.push([x,0,.88+.04*Math.abs(x)/5.2]);}
+  ctx.fillStyle='rgba(10,0,30,.45)';ctx.beginPath();if(poly(ctx,[[-5.2,0,0],...top,[5.2,0,0]]))ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=.8;ctx.beginPath();for(let x=-5;x<=5;x+=.5)seg(ctx,[x,0,0],[x,0,.88]);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,VW.F*.006);ctx.beginPath();for(let i=1;i<top.length;i++)seg(ctx,top[i-1],top[i]);ctx.stroke();
+  ctx.strokeStyle='#ff2bd6';ctx.lineWidth=Math.max(3,VW.F*.01);ctx.beginPath();seg(ctx,[-5.3,0,0],[-5.3,0,.95]);seg(ctx,[5.3,0,0],[5.3,0,.95]);ctx.stroke();
+}
+function groundMarks(){
+  const t=performance.now()/1000;
+  // glow under you
+  if(S.phase!=='title'){const y=PL.you;const c=W3(y.x,y.y,.006);ctx.strokeStyle=`rgba(0,240,255,${.55+.35*Math.sin(t*6)})`;ctx.lineWidth=3;ctx.beginPath();if(poly(ctx,ring(c,.55)))ctx.stroke();}
+  const ringM=(p,r,col,dash,fill)=>{const c=W3(p.x,p.y,.008);ctx.beginPath();if(!poly(ctx,ring(c,r)))return;if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);};
+  if(MARK.guess&&MARK.best){const a=W3(MARK.guess.x,MARK.guess.y,.01),b=W3(MARK.best.x,MARK.best.y,.01);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();seg(ctx,a,b);ctx.stroke();ctx.setLineDash([]);}
+  if(MARK.guess) ringM(MARK.guess,.5,'#ff8a00',[6,4]);
+  const quiet=S.phase==='shot'||S.phase==='shotplay';
+  if(MARK.best){ringM(MARK.best,.55,'#fff',null,'rgba(255,255,255,.18)');const c=W3(MARK.best.x,MARK.best.y,.01);ctx.beginPath();seg(ctx,V.add(c,[-.85,0,0]),V.add(c,[.85,0,0]));seg(ctx,V.add(c,[0,-.85,0]),V.add(c,[0,.85,0]));ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    if(!quiet)PILLS.push({p:V.add(c,[0,.95,0]),t:'BEST SPOT',bg:'#fff',fg:'#22003d'});
+    if(!quiet&&MARK.guess&&dist(MARK.guess,MARK.best)>.9){const g=MARK.guess,m=mix(g,MARK.best,.5);PILLS.push({p:W3(m.x,m.y,0),t:f1(dist(g,MARK.best))+' M',bg:'#000',fg:'#ffe600',small:true});}}
+  if(MARK.aim){ringM(MARK.aim,.45,'#ff8a00',[6,4],'rgba(255,138,0,.18)');PILLS.push({p:W3(MARK.aim.x,MARK.aim.y,0),t:MARK.aimLabel||'AIM',bg:'#ff8a00',fg:'#22003d',small:true,dy:-16});}
+  if(MARK.bestAim){ringM(MARK.bestAim,.75,'#3dff8a',null,'rgba(61,255,138,.2)');PILLS.push({p:W3(MARK.bestAim.x,MARK.bestAim.y,0),t:MARK.bestAimLabel||'BEST AIM',bg:'#3dff8a',fg:'#002b14',small:true,dy:18});}
+  for(const b of [BALL,GHOST]) if(b.p&&b.p[2]>-.1&&Math.abs(b.p[0]-5)<5.6){const c=W3(b.p[0],b.p[1],.005);ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();if(poly(ctx,ring(c,.12+.02*b.p[2],14)))ctx.fill();}
+}
+function drawPaths(){
+  for(const P of PATHS){ctx.strokeStyle=P.c;ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.globalAlpha=.85;ctx.beginPath();
+    for(let i=1;i<P.pts.length;i++)seg(ctx,W3(...P.pts[i-1]),W3(...P.pts[i]));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+}
+/* players: chunky outlined stick figures */
+const TEAMC={us:{body:'#ff8a00',hi:'#ffd23f',head:'#ffe9a8'},them:{body:'#ff2bd6',hi:'#ff9af0',head:'#ffd0f6'}};
+function joints(P){
+  const f=[Math.sin(P.th),Math.cos(P.th),0],r=[Math.cos(P.th),-Math.sin(P.th),0],Z=[0,0,1];
+  const base=W3(P.x,P.y,0), run=P.moving?Math.sin(P.run):0, bob=P.moving?Math.abs(Math.cos(P.run))*.05:0, cr=P.crouch;
+  const hip=V.add(base,[0,0,.93-cr+bob]), neck=V.add(base,V.add(V.mul(f,.07),[0,0,1.47-cr*1.1+bob])), head=V.add(neck,[0,0,.2]);
+  const lS=V.add(neck,V.mul(r,-.21)),rS=V.add(neck,V.mul(r,.21)),lH=V.add(hip,V.mul(r,-.12)),rH=V.add(hip,V.mul(r,.12));
+  const st=run*.3, lF=V.add(base,V.add(V.mul(r,-.17),V.mul(f,st))), rF=V.add(base,V.add(V.mul(r,.17),V.mul(f,-st)));
+  lF[2]=Math.max(0,run)*.12; rF[2]=Math.max(0,-run)*.12;
+  const knee=(h,ft)=>V.add(lerp3(h,ft,.5),V.add(V.mul(f,.1+cr*.6),[0,0,.03]));
+  let rW,dir;
+  const sw=P.sw;
+  if(sw&&sw.kind==='oh'){const a=lerp(-2.4,1.2,ease(clamp(sw.t,0,1)));rW=V.add(rS,V.add([0,0,.5],V.mul(f,.05)));dir=V.norm(V.add(V.mul(Z,Math.cos(a)),V.mul(f,Math.sin(a))));}
+  else if(sw){const a=lerp(-1.9,1.5,ease(clamp(sw.t,0,1)));const hd=V.add(V.mul(r,Math.cos(a)),V.mul(f,Math.sin(a)));rW=V.add(rS,V.add(V.mul(hd,.5),[0,0,-.3]));dir=V.norm(V.add(hd,[0,0,.25]));}
+  else{const hd=V.norm(V.add(V.mul(r,.45),V.mul(f,.8)));rW=V.add(rS,V.add(V.mul(hd,.42),[0,0,-.22]));dir=V.norm(V.add(V.add(V.mul(f,.35),V.mul(r,.15)),[0,0,.9]));}
+  const rE=V.add(lerp3(rS,rW,.5),V.add(V.mul(r,.08),[0,0,-.06]));
+  const lW=V.add(lS,V.add(V.mul(f,.34),[0,0,-.3])),lE=V.add(lerp3(lS,lW,.5),V.add(V.mul(r,-.06),[0,0,-.06]));
+  const rk=V.add(rW,V.mul(dir,.38));
+  return{f,r,hip,neck,head,lS,rS,lH,rH,lF,rF,lK:knee(lH,lF),rK:knee(rH,rF),rW,rE,lW,lE,rk,dir};
+}
+function drawPlayer(P){
+  const J=joints(P), C=TEAMC[P.team], you=P.k==='you';
+  const w=(m,p)=>Math.max(2,m*VW.F/Math.max(NEAR,camZ(p)));
+  const limb=(a,b,col,m)=>{if(camZ(a)<NEAR&&camZ(b)<NEAR)return;const lw=w(m,lerp3(a,b,.5));ctx.lineCap='round';ctx.strokeStyle='#000';ctx.lineWidth=lw+3;ctx.beginPath();seg(ctx,a,b);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();seg(ctx,a,b);ctx.stroke();};
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();if(poly(ctx,ring(W3(P.x,P.y,.004),.34,16)))ctx.fill();
+  limb(J.lH,J.lK,C.body,.13);limb(J.lK,J.lF,C.body,.11);limb(J.rH,J.rK,C.body,.13);limb(J.rK,J.rF,C.body,.11);
+  limb(J.lS,J.lE,C.hi,.09);limb(J.lE,J.lW,C.hi,.08);
+  // torso
+  ctx.beginPath();if(poly(ctx,[J.lH,J.rH,J.rS,J.lS])){ctx.fillStyle=C.body;ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();}
+  limb(J.hip,J.neck,you?'#ff5500':C.body,.17);
+  // head
+  if(camZ(J.head)>NEAR){const q=VW.proj(J.head),rr=Math.max(4,.13*VW.F/q.z);ctx.fillStyle=C.head;ctx.strokeStyle='#000';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(q.x,q.y,rr,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=you?'#00f0ff':C.body;ctx.beginPath();ctx.arc(q.x,q.y-rr*.35,rr*.75,Math.PI,0);ctx.fill();}
+  limb(J.rS,J.rE,C.hi,.09);limb(J.rE,J.rW,C.hi,.08);
+  // racket
+  let side=V.cross(J.dir,J.f);if(V.len(side)<.1)side=J.r;side=V.norm(side);
+  const rp=[];for(let i=0;i<20;i++){const a=i/20*Math.PI*2;rp.push(V.add(J.rk,V.add(V.mul(J.dir,.15*Math.cos(a)),V.mul(side,.13*Math.sin(a)))));}
+  limb(J.rW,V.add(J.rk,V.mul(J.dir,-.13)),'#222',.035);
+  ctx.beginPath();if(poly(ctx,rp)){ctx.fillStyle=P.team==='us'?'rgba(0,240,255,.55)':'rgba(255,230,0,.55)';ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2.5;ctx.stroke();}
+  if(P.tag) PILLS.push({p:V.add(J.head,[0,0,.28]),t:P.tag,bg:you?'#00f0ff':P.team==='us'?'#ffd23f':'#ff2bd6',fg:'#22003d'});
+}
+function drawBall(B,col){
+  if(!B.p) return;
+  if(B.trail.length>1){ctx.strokeStyle=col;ctx.globalAlpha=.55;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();for(let i=1;i<B.trail.length;i++)seg(ctx,W3(...B.trail[i-1]),W3(...B.trail[i]));ctx.stroke();ctx.globalAlpha=1;}
+  const p=W3(...B.p);if(camZ(p)<NEAR)return;const q=VW.proj(p),rr=Math.max(4,.1*VW.F/q.z);
+  ctx.fillStyle=col;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,rr,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(q.x-rr*.3,q.y-rr*.3,rr*.3,0,Math.PI*2);ctx.fill();
+}
+function drawPills(){
+  const placed=[];
+  for(const L of PILLS){
+    if(camZ(L.p)<NEAR)continue;const q=VW.proj(L.p);
+    ctx.font=`${L.small?8:9}px "Press Start 2P", monospace`;const tw=ctx.measureText(L.t).width+10,th=L.small?16:18;
+    let x=L.align==='right'?q.x-tw:q.x-tw/2,y=q.y-th-(L.dy||0)*-1-(L.dy?0:4);
+    if(L.dy) y=q.y+L.dy-th/2;
+    x=clamp(x,2,CW-tw-2);y=clamp(y,2,CH-th-2);
+    for(let k=0;k<5&&placed.some(r=>x<r.x+r.w&&x+tw>r.x&&y<r.y+r.h&&y+th>r.y);k++) y-=th+2;
+    placed.push({x,y,w:tw,h:th});
+    ctx.fillStyle='#000';ctx.fillRect(x+2,y+2,tw,th);ctx.fillStyle=L.bg;ctx.fillRect(x,y,tw,th);
+    ctx.fillStyle=L.fg;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(L.t,x+5,y+th/2+1);
+  }
+}
+function draw(){
+  if(!CW||!CH) return;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  VW=makeView(CW,CH); PILLS=[];
+  drawBackdrop(); drawCourt(); groundMarks(); drawWalls(false); drawPaths();
+  const prims=[];
+  for(const k of ['o1','o2','partner','you']) prims.push({z:camZ(W3(PL[k].x,PL[k].y,1)),d:()=>drawPlayer(PL[k])});
+  prims.push({z:camZ([0,0,.45]),d:drawNet});
+  if(GHOST.p) prims.push({z:camZ(W3(...GHOST.p))-.01,d:()=>drawBall(GHOST,'#00f0ff')});
+  if(BALL.p) prims.push({z:camZ(W3(...BALL.p))-.01,d:()=>drawBall(BALL,'#c6ff00')});
+  prims.sort((a,b)=>b.z-a.z).forEach(p=>p.d());
+  drawWalls(true); drawPills();
+}
+
+/* ================= update loop ================= */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000)*speedMul; last=now;
+  for(const k in PL){const P=PL[k];
+    if(P.tgt){const d=dist(P,P.tgt);if(d>.02){const st=Math.min(d,P.spd*dt);P.x+=(P.tgt.x-P.x)/d*st;P.y+=(P.tgt.y-P.y)/d*st;P.run+=st*5.2;P.moving=true;}else{P.tgt=null;P.moving=false;}}
+    if(P.sw&&!P.sw.hold){P.sw.t+=dt/P.sw.dur;if(P.sw.t>=1)P.sw=null;}
+    if(k==='you'&&gesture&&gesture.type==='you'){if(P.dragT>now-120){P.run+=dt*9;P.moving=true;}else if(!P.tgt)P.moving=false;}
+  }
+  if(S.phase==='title'){CS.yaw+=dt*.12;CS.pitch=.37;CS.dist=19.5;CS.zoom=1;CS.tg=[0,0,.4];}
+  else if(!gesture||gesture.type!=='orbit'&&gesture.type!=='pinch'){
+    if(!camCustom)CD=camCopy(preset());
+    const k=1-Math.pow(.002,dt/Math.max(1,speedMul));let dy=CD.yaw-CS.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+    CS.yaw+=dy*k;CS.pitch=lerp(CS.pitch,CD.pitch,k);CS.dist=lerp(CS.dist,CD.dist,k);CS.zoom=lerp(CS.zoom,CD.zoom,k);CS.tg=lerp3(CS.tg,CD.tg,k);
+  }
+  if(S.phase==='title'&&BALL.p){const t=now/1000;BALL.p=[5+3*Math.sin(t*.9),10+6*Math.sin(t*.45),1+1.4*Math.abs(Math.sin(t*1.8))];}
+  tickTimer(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ================= animation helpers ================= */
+function tween(ms,fn,tok){
+  return new Promise(res=>{
+    if(ms<=0){fn(1);return res(tok===animTok);}
+    let el=0,lt=performance.now();
+    const step=now=>{if(tok!==animTok)return res(false);el+=(now-lt)*speedMul;lt=now;const t=Math.min(1,el/ms);fn(t);t<1?requestAnimationFrame(step):res(true);};
+    requestAnimationFrame(step);
+  });
+}
+const wait=(ms,tok)=>tween(ms,()=>{},tok);
+async function until(cond,tok,max=4000){let el=0;while(!cond()&&el<max){if(!await wait(50,tok))return false;el+=50;}return tok===animTok;}
+function ballistic(a,b,T,u){const v=[(b[0]-a[0])/T,(b[1]-a[1])/T,(b[2]-a[2])/T+.5*GRAV*T];return[a[0]+v[0]*u,a[1]+v[1]*u,a[2]+v[2]*u-.5*GRAV*u*u];}
+const TSCALE=1.25; // the game runs a little slower than real time so you can follow the ball
+function segDur(segs){return segs.reduce((n,s)=>n+s.T,0);}
+function posOn(segs,u){for(const s of segs){if(u<=s.T)return ballistic(s.a,s.b,s.T,u);u-=s.T;}const L=segs[segs.length-1];return L.b.slice();}
+async function fly(B,segs,tok,upto,onT){
+  const tot=upto==null?segDur(segs):upto;
+  B.trail=[];
+  let bounced=new Set();
+  return tween(tot*1000*TSCALE,t=>{const u=t*tot;B.p=posOn(segs,u);B.trail.push(B.p.slice());if(B.trail.length>14)B.trail.shift();
+    let acc=0;segs.forEach((s,i)=>{acc+=s.T;if(u>=acc&&!bounced.has(i)&&s.b[2]<.1){bounced.add(i);SFX.bounce();}});onT&&onT(t,u);},tok);
+}
+function pathOf(segs,upto){const tot=upto==null?segDur(segs):upto,out=[];for(let i=0;i<=40;i++)out.push(posOn(segs,tot*i/40));return out;}
+
+/* ================= rally and shot geometry (court coordinates with height) ================= */
+function rallySegs(s){
+  const st=s.start[s.hitter], R0=[st.x+.9,st.y-.55,s.type==='chiquita'?.75:1.05], H=s.H, h=s.hz, sx=H.x<5?-1:1;
+  const T={lob:()=>[[[H.x+sx*.3,2.1,.03],1.9],[[H.x+sx*.35,.06,1.45],.42],[[H.x,H.y,h],.45]],
+    pressure:()=>[[[H.x+sx*.2,2.5,.03],.8],[[H.x+sx*.25,.06,.55],.25],[[H.x,H.y,h],.32]],
+    neutral:()=>[[[H.x+rnd(-.4,.4),H.y+2.6,.03],.85],[[H.x,H.y,h],.5]],
+    netduel:()=>[[[H.x,H.y,h],.8]],
+    overhead:()=>[[[H.x,H.y,h],1.6]],
+    chiquita:()=>[[[H.x,H.y,h],1.05]]}[s.type]();
+  let a=R0;return T.map(([b,t])=>{const sg={a,b,T:t};a=b;return sg;});
+}
+function oppSegs(s,sh){
+  const P=sh.pts.map(p=>[p.x,p.y]), z0=s.hz;
+  const Z={drive:[z0,1.05,.45],lob:[z0,.03],short:[z0,.35,.05],deep:[z0,.03,1.0,.8],drop:[z0,.03,.3,.03]}[sh.kind];
+  const out=[];
+  for(let i=0;i<P.length-1;i++){
+    const d=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);
+    const T={drive:[d/15,d/11],lob:[s.type==='pressure'?2.0:1.75],short:[d/8,.2],deep:[d/(s.high?16:14),d/9,.5],drop:[.75,.55,.25]}[sh.kind][i];
+    out.push({a:[...P[i],Z[i]],b:[...P[i+1],Z[i+1]],T:Math.max(.12,T)});
+  }
+  return out;
+}
+// time along the 3D path where the 2D intercept point (segment, fraction) is reached
+function uAt(segs,Q){let u=0;for(let i=0;i<Q.seg;i++)u+=segs[i].T;return u+segs[Q.seg].T*Q.t;}
+const MOVE_T={lob:2.0,chiquita:1.1,drive:.72,volley:.8,bandeja:1.0,smash:.5};
+function ourSegs(from,to,move){
+  const T=MOVE_T[move]||.9, A=[to.x,to.y,.03], out=[{a:from,b:A,T}];
+  if(move==='smash') out.push({a:A,b:[to.x+(to.x-from[0])*.1,.06,2.6],T:.55});
+  else{const dy=to.y-from[1],dx=to.x-from[0],L=Math.hypot(dx,dy)||1;out.push({a:A,b:[clamp(to.x+dx/L*1.6,.2,9.8),clamp(to.y+dy/L*1.6,.1,19.9),.03],T:move==='chiquita'?.3:.42});}
+  return out;
+}
+
+/* ================= HUD and panels ================= */
+function hud(){
+  $('hScore').textContent=String(S.score).padStart(6,'0');
+  $('hRound').textContent=S.round?`${Math.min(S.round,S.settings.rounds)}/${S.settings.rounds}`:'-';
+  $('hSide').textContent=S.scn?SIDE[S.scn.role]:'-';
+  $('hCombo').textContent='x'+Math.max(1,S.combo);
+}
+function bars(which){for(const b of ['barWait','barPlace','barFb','barShot','barDone'])$(b).hidden=b!==which;}
+function notes(on){document.body.classList.toggle('notes',!!on);}
+// instant feedback card on the stage: 'top' after positioning, 'bot' after the shot
+function fb(where,html){const f=$('fb');if(!where){f.hidden=true;return;}$('banner').className='';clearTimeout(bannerT);f.className='fb '+where;f.innerHTML=html+'<button type="button" class="dark x" aria-label="Hide feedback">✕</button>';f.hidden=false;f.scrollTop=0;}
+$('fb').addEventListener('click',e=>{if(e.target.closest('.x'))$('fb').hidden=true;});
+const li=(c,t)=>`<li class="${c==='bad'?'bad':''}">${t}</li>`;
+let bannerT=null;
+function banner(txt,cls,sub,ms=1300){
+  const b=$('banner');b.className='';void b.offsetWidth;b.innerHTML=txt+(sub?`<small>${sub}</small>`:'');b.className='on '+(cls||'');
+  clearTimeout(bannerT);if(ms)bannerT=setTimeout(()=>{b.className='';},ms);
+}
+function tip(title,text){const t=$('tip');if(!S.tut||S.round>2||!title){t.hidden=true;return;}t.innerHTML=`<b>COACH · ${title}</b>${text}<i>TAP TO HIDE</i>`;t.className=S.phase==='shot'?'low':'';t.hidden=false;}
+$('tip').addEventListener('click',()=>{$('tip').hidden=true;});
+function situation(how){
+  const s=S.scn,T=TYPES[s.type],you=s.hitter===s.role;
+  const opp=`their ${s.H.x<5?'right':'left'}-side player (on your ${s.H.x<5?'left':'right'})`;
+  const txt=T.text({W:you?'You':'Your partner',P:you?'Your':"Your partner's",O:opp});
+  $('sTag').textContent=`ROUND ${S.round} · ${SIDE[s.role]} SIDE (${s.role==='L'?'REVÉS':'DRIVE'})`;
+  $('sTitle').textContent=T.title;$('sText').textContent=txt;$('sHow').textContent=how||'';
+  $('ssTitle').textContent=`RD ${S.round} · ${T.title.toUpperCase()}`;$('ssText').textContent=txt;
+}
+const setHow=h=>{$('sHow').textContent=h;};
+
+/* ================= timer ================= */
+const CLOCK=20;
+let TIMER=null;
+function startTimer(){TIMER=(S.settings.mode==='arcade'&&!(S.tut&&S.round<=2))?{left:CLOCK}:null;$('hTimer').style.visibility=TIMER?'visible':'hidden';$('hTimerBar').style.width='100%';}
+function stopTimer(){TIMER=null;}
+function tickTimer(dt){
+  if(!TIMER||(S.phase!=='place'&&S.phase!=='shot'))return;
+  TIMER.left-=dt/speedMul;$('hTimerBar').style.width=`${clamp(TIMER.left/CLOCK,0,1)*100}%`;
+  if(TIMER.left<=0){TIMER=null;SFX.bad();if(S.phase==='place')lockPos(true);else lockShot(true);}
+}
+
+/* ================= round flow ================= */
+function resetWorld(){BALL.p=null;BALL.trail=[];GHOST.p=null;GHOST.trail=[];MARK={};PATHS=[];for(const k in PL){PL[k].sw=null;PL[k].tag='';PL[k].crouch=.06;}}
+function setupScene(s){
+  resetWorld();
+  const r=s.role,pr=other(r);
+  place('you',s.start[r]);place('partner',s.start[pr]);place('o1',s.o1s);place('o2',s.o2s);
+  PL.you.tag='YOU';PL.partner.tag='PARTNER';
+}
+async function nextRound(){
+  const tok=++animTok;setSpeed(1);stopTimer();
+  if(S.round>=S.settings.rounds) return gameOver();
+  S.round++;
+  const role=roleFor(S.round),swapped=S.round>1&&role!==roleFor(S.round-1);
+  S.scn=makeScn(nextType(),role);S.res=null;S.res2=null;S.choice={move:null,aim:null};
+  S.phase='intro';setupScene(S.scn);hud();bars('barWait');$('waitText').textContent='GET READY…';
+  $('resCard').hidden=true;$('shotWrap').hidden=true;$('tip').hidden=true;fb(null);notes(false);situation('Watch the rally…');
+  if(S.round===1||swapped){SFX.swap();banner(S.round===1?`${SIDE[role]} SIDE`:'SWITCH SIDES!','cyan',`You play the ${SIDEFULL[role]}`,1500);if(!await wait(1600,tok))return;}
+  SFX.blip();banner(`ROUND ${S.round}`,'',TYPES[S.scn.type].title.toUpperCase(),1100);
+  if(!await wait(1100,tok))return;
+  rally(tok);
+}
+async function rally(tok){
+  const s=S.scn;S.phase='rally';bars('barWait');$('waitText').textContent='WATCH THE RALLY…';
+  tip('WATCH','Watch where your team sends the ball and how the opponent gets to it. The picture freezes when they are about to hit.');
+  const segs=rallySegs(s), tot=segDur(segs);
+  const hk=s.hitter===s.role?'you':'partner';
+  release(hk); SFX.hit();
+  goTo('o1',oppSpot(s.H),dist(s.o1s,oppSpot(s.H))/(tot*TSCALE*.92)+.01);
+  goTo('o2',s.O2,dist(s.o2s,s.O2)/(tot*TSCALE)+.01);
+  PATHS=[{pts:pathOf(segs),c:'rgba(255,230,0,.55)'}];
+  if(!await fly(BALL,segs,tok))return;
+  place('o1',oppSpot(s.H));place('o2',s.O2);
+  swing('o1',s.high?'oh':'fh',true);PL.o1.tag='!';PL.o1.crouch=s.hz<.5?.3:.06;
+  toPlace();
+}
+function toPlace(){
+  const s=S.scn;S.phase='place';setSpeed(1);bars('barPlace');
+  $('bHint').disabled=s.hint;
+  SFX.decide();banner('DECIDE!','',"Where should YOU be?",1100);
+  situation('Drag or tap YOU to where you should be as they hit. Drag off the court to turn the view; RESET puts it back.');
+  tip('YOUR MOVE','Drag the glowing player (YOU), or tap the court. Think: attack at the net, or defend at the back? Then slide towards the side the ball is on. Press LOCK IN when ready.');
+  if(s.hint){const h='HINT: '+(s.type==='chiquita'?HINT.chiquita:HINT[s.mode])+' Then slide towards the side the ball is on.';$('sHow').textContent=h;$('ssText').textContent=h;}
+  startTimer();
+}
+async function lockPos(timeout){
+  if(S.phase!=='place')return;
+  const s=S.scn;++animTok;stopTimer();gesture=null;
+  const d=dist(s.guess,s.ideal[s.role]);let p=posPts(d);if(s.hint)p=Math.round(p*.7);
+  S.res={d,p,label:rateLabel(posPts(d)),play:decide(s)};
+  PL.you.tag='YOU';
+  if(p>=70){S.combo++;SFX.good();}else{S.combo=0;p>=45?SFX.ok():SFX.bad();}
+  hud();showFb1(true);
+}
+// instant feedback after positioning: the best spot appears, your partner moves, and the card explains the score
+function showFb1(animate){
+  const s=S.scn,R=S.res,T=TYPES[s.type];
+  S.phase='fb1';bars('barFb');
+  MARK.zones=true;MARK.best=s.ideal[s.role];MARK.guess={...s.guess};
+  if(animate)goTo('partner',s.ideal[other(s.role)],5.5);else place('partner',s.ideal[other(s.role)]);
+  const ns=spotNotes(s).sort((a,b)=>(a[0]==='bad'?0:1)-(b[0]==='bad'?0:1)).slice(0,3);
+  const cls=R.p>=70?'good':R.p>=45?'':'bad';
+  fb('top',`<div class="fbh ${cls}"><b>+${R.p}</b><span>${R.label}${s.hint?' · HINT':''}${S.combo>1?` · COMBO x${S.combo}`:''} · ${R.d<.05?'ON THE SPOT':f1(R.d)+' M OFF'}</span></div><ul>${ns.map(([c,t])=>li(c,t)).join('')}</ul><p class="key">COACH: ${T.d1}</p>`);
+  showPosNotes();
+  setHow('Check your feedback, then watch the point to see why.');
+  tip('INSTANT FEEDBACK','The card shows how close you were and what to fix. The white cross is the best spot. Press WATCH THE POINT to see why it matters.');
+}
+function watchPoint(){if(S.phase!=='fb1')return;fb(null);notes(false);S.phase='point';bars('barWait');$('waitText').textContent='WATCH THE POINT…';SFX.blip();playPoint(++animTok,true);}
+async function playPoint(tok,interactive){
+  const s=S.scn,R=S.res.play,role=s.role,pr=other(role),id=s.ideal;
+  const sh=shotsFor(s).find(x=>x.id===R.shot), segs=oppSegs(s,sh);
+  const rk={[role]:'you',[pr]:'partner'};
+  const resetBall=()=>{BALL.p=[s.H.x,s.H.y,s.hz];BALL.trail=[];place('o1',oppSpot(s.H));swing('o1',s.high?'oh':'fh',true);PL.o1.crouch=s.hz<.5?.3:.06;};
+  resetBall();place('partner',id[pr]);PL.o1.tag='';
+  setHow('Watch the point…');
+  if(R.exploit){
+    place('you',s.guess);
+    banner('FROM YOUR SPOT','cyan','',900);
+    PATHS=[{pts:pathOf(segs),c:'rgba(255,77,109,.7)'}];
+    if(!await wait(900,tok))return;
+    const cy=cover(s.guess,sh,s.mode), from={...s.guess}, tgt=cy.Q, dd=dist(from,tgt), mv=clamp(dd-.6,0,Math.min(sh.R*.8,2.2));
+    const to=dd?mix(from,tgt,mv/dd):from;
+    release('o1');SFX.hit();
+    goTo('you',to,Math.max(2,mv/(segDur(segs)*TSCALE*.6)));
+    if(!await fly(BALL,segs,tok))return;
+    SFX.bad();banner('WINNER!','bad',`They went ${sh.name}`,1500);
+    setHow(`From your spot: ${REASON[R.why]||cap(sh.gap)+`: the ball was ${f1(R.d)} m from you, out of reach.`}`);
+    if(!await wait(2000,tok))return;
+    banner('FROM THE BEST SPOT','good','',1000);
+    resetBall();goTo('you',id[role],9);
+    if(!await until(()=>!PL.you.tgt,tok))return;
+  } else {
+    banner('YOUR SPOT HOLDS!','good','',1000);
+    goTo('you',id[role],6);
+    if(!await until(()=>!PL.you.tgt,tok))return;
+  }
+  // the same shot, with your team in the best spots
+  const cv_=R.coverer, who=rk[cv_], C=cover(id[cv_],sh,s.mode), uHit=uAt(segs,C.Q), hq=posOn(segs,uHit)[2], oh=hq>1.75;
+  PATHS=[{pts:pathOf(segs,uHit),c:'rgba(198,255,0,.7)'}];
+  if(!await wait(700,tok))return;
+  release('o1');SFX.hit();
+  const spot=ourSpot(C.Q,oh), mvd=dist(PL[who],spot);
+  goTo(who,spot,Math.max(2,mvd/(uHit*TSCALE*.85)));
+  PL[who].crouch=hq<.6?.32:.06;
+  let swung=false;
+  if(!await fly(BALL,segs,tok,uHit,t=>{if(!swung&&t>.82){swung=true;swing(who,oh?'oh':'fh',true);}}))return;
+  place(who,spot);if(!swung)swing(who,oh?'oh':'fh',true);
+  S.res.hit={Q:{x:C.Q.x,y:C.Q.y},hq,kind:sh.kind,who:cv_,oh};
+  S.res.best=bestShot(s,sh.kind,C.Q);
+  if(interactive) toShot(); else return true;
+}
+function toShot(){
+  const s=S.scn,H=S.res.hit;S.phase='shot';setSpeed(1);bars('barShot');fb(null);
+  S.choice={move:null,aim:null};renderMoves();updateHit();
+  const mine=H.who===s.role;
+  SFX.decide();banner(mine?'YOUR SHOT!':"PARTNER'S BALL",'cyan',mine?'Pick a shot, then tap where to aim':'Call the shot for your partner',1300);
+  setHow(`${mine?'The ball is coming to you':'Your partner takes this one'}${H.oh?', high above your head':H.hq<.6?', low at your feet':''}. Pick a shot, then tap their court where you would aim.`);
+  tip('CALL THE SHOT','Choose a shot button, then tap the far court to place your aim marker. Then press HIT IT.');
+  startTimer();
+}
+function renderMoves(){
+  $('moves').innerHTML=MOVES.map((m,i)=>`<button type="button" data-m="${m.id}" aria-pressed="${S.choice.move===m.id}" title="Key ${i+1}">${m.n}</button>`).join('');
+}
+function updateHit(){
+  const c=S.choice,b=$('bHit');b.disabled=!(c.move&&c.aim);
+  b.textContent=!c.move?'Pick a shot':!c.aim?'Tap to aim':'Hit it ▶';
+  MARK.aim=c.aim;MARK.aimLabel=c.move?MN[c.move].toUpperCase():'AIM';
+}
+async function lockShot(timeout){
+  if(S.phase!=='shot')return;
+  const s=S.scn,tok=++animTok,H=S.res.hit,B=S.res.best,c=S.choice;stopTimer();gesture=null;
+  const movePts=!c.move?0:c.move===B.move?50:(B.alt[c.move]||0);
+  const aim=c.aim||{x:5,y:NET-5}, ad=dist(aim,B.target), ap=c.aim?aimPts(ad):0;
+  const combo=S.combo>1?Math.min(80,20*(S.combo-1)):0;
+  S.res2={move:c.move,aim:c.aim,movePts,ad,ap,combo,verdict:moveVerdict(s,H.kind,H.hq,c.move,B)};
+  const total=S.res.p+movePts+ap+combo;
+  S.res.total=total;S.score+=total;
+  S.hist.push({type:s.type,role:s.role,pos:S.res.p,d:S.res.d,move:movePts===50,ap,ad,total});
+  hud();S.phase='shotplay';bars('barWait');$('waitText').textContent='YOUR SHOT…';
+  const who=H.who===s.role?'you':'partner', Q3=[H.Q.x,H.Q.y,H.hq];
+  // your shot
+  if(c.move){
+    const sg=ourSegs(Q3,aim,c.move);PATHS=[{pts:pathOf(sg),c:'rgba(255,138,0,.8)'}];
+    release(who);SFX.hit();
+    if(!await fly(BALL,sg,tok))return;
+  }
+  // the best shot
+  MARK.bestAim=B.target;MARK.bestAimLabel='BEST: '+MN[B.move].toUpperCase();
+  const sb=ourSegs(Q3,B.target,B.move);PATHS.push({pts:pathOf(sb),c:'rgba(0,240,255,.85)'});
+  const shotPts=movePts+ap;
+  if(shotPts>=70)SFX.good();else if(shotPts>=35)SFX.ok();else SFX.bad();
+  banner(`+${shotPts}`,shotPts>=70?'good':shotPts>=35?'':'bad',`${c.move===B.move?MN[B.move].toUpperCase()+'!':'BEST: '+MN[B.move].toUpperCase()}`,1200);
+  if(!await fly(GHOST,sb,tok))return;
+  showDone();
+}
+function showPosNotes(){
+  const s=S.scn,R=S.res;
+  $('resCard').hidden=false;
+  $('rPos').textContent=`${R.p}`;
+  $('rNotes').innerHTML=[[R.p>=70?'good':'bad',`${R.label}: ${f1(R.d)} m from the best spot${s.hint?' (hint used)':''}.`],...spotNotes(s)].map(([c,t])=>li(c,t)).join('');
+  $('rWhy').innerHTML=whyList(s).map(t=>`<li>${t}</li>`).join('');
+}
+function showDone(){
+  const s=S.scn,R=S.res,R2=S.res2;S.phase='done';bars('barDone');stopTimer();
+  $('bNext').textContent=S.round>=S.settings.rounds?'Results ▶':'Next round ▶';
+  MARK.zones=true;MARK.best=s.ideal[s.role];MARK.guess={...s.guess};
+  if(R.best){MARK.bestAim=R.best.target;MARK.bestAimLabel='BEST: '+MN[R.best.move].toUpperCase();}
+  if(R2&&R2.aim){MARK.aim=R2.aim;MARK.aimLabel=R2.move?MN[R2.move].toUpperCase():'AIM';}
+  showPosNotes();$('shotWrap').hidden=!R2;
+  if(R2){
+    $('rShot').textContent=`${R2.movePts+R2.ap}`;
+    $('rShotNotes').innerHTML=[[R2.movePts===50?'good':'bad',`Shot: ${R2.verdict} (+${R2.movePts})`],[R2.ap>=35?'good':'bad',R2.aim?`Aim: ${f1(R2.ad)} m from the best target (+${R2.ap}).`:'Aim: no target picked (+0).']].map(([c,t])=>li(c,t)).join('');
+    $('rBonus').textContent=`${R2.combo}`;$('rTotal').textContent=`${R.total||R.p}`;
+    $('rWhy2').innerHTML=R.best?`<li>${R.best.why}</li>`:'';
+    const sp=R2.movePts+R2.ap,B=R.best,ok=R2.movePts===50;
+    fb('bot',`<div class="fbh ${sp>=70?'good':sp>=35?'':'bad'}"><b>+${sp}</b><span>${ok?MN[B.move].toUpperCase()+': RIGHT SHOT':'BEST SHOT: '+MN[B.move].toUpperCase()}</span></div><ul>${li(ok?'good':'bad',R2.verdict)}${li(R2.ap>=35?'good':'bad',R2.aim?`Aim: ${f1(R2.ad)} m from the best target (green ring).`:'Aim: none picked.')}</ul><p class="key">COACH: ${B.why}</p><p class="tot">ROUND +${R.total} ${R2.combo?`(COMBO +${R2.combo}) `:''}· POSITION ${R.p} · SHOT ${sp}</p>`);
+  }
+  setHow('Read the feedback, then press NEXT.');
+  tip('COACH NOTES','The card shows how your shot went. The cyan ball and green ring show the best shot. Full notes are in NOTES. Press NEXT when ready.');
+}
+async function replay(){
+  if(S.phase!=='done')return;
+  const tok=++animTok,s=S.scn;S.phase='replay';bars('barWait');$('waitText').textContent='REPLAY…';fb(null);notes(false);
+  MARK={zones:true,best:s.ideal[s.role],guess:{...s.guess}};
+  place('partner',s.ideal[other(s.role)]);place('you',s.guess);
+  if(!await playPoint(tok,false))return;
+  const H=S.res.hit,B=S.res.best,R2=S.res2,Q3=[H.Q.x,H.Q.y,H.hq],who=H.who===s.role?'you':'partner';
+  if(R2&&R2.move&&R2.aim){const sg=ourSegs(Q3,R2.aim,R2.move);PATHS=[{pts:pathOf(sg),c:'rgba(255,138,0,.8)'}];MARK.aim=R2.aim;MARK.aimLabel=MN[R2.move].toUpperCase();release(who);SFX.hit();if(!await fly(BALL,sg,tok))return;}
+  MARK.bestAim=B.target;const sb=ourSegs(Q3,B.target,B.move);PATHS.push({pts:pathOf(sb),c:'rgba(0,240,255,.85)'});
+  if(!await fly(GHOST,sb,tok))return;
+  showDone();
+}
+
+/* ================= game start / end ================= */
+function startGame(tut){
+  audioInit();SFX.start();
+  S.tut=!!tut;S.round=0;S.score=0;S.combo=0;S.hist=[];S.bag=[];S.last=null;S.firstRole=Math.random()<.5?'L':'R';
+  for(const id of ['title','tut','over'])$(id).hidden=true;
+  camKey='tv';camCustom=false;camBtn();
+  nextRound();
+}
+const RANKS=[[.85,'COURT GENERAL'],[.7,'PRO TOUR READY'],[.5,'SOLID PARTNER'],[.3,'CLUB PLAYER'],[0,'ROOKIE']];
+function gameOver(){
+  S.phase='over';stopTimer();bars('barWait');$('waitText').textContent='GAME OVER';
+  const n=S.hist.length||1,max=n*(200+80);
+  $('oScore').textContent=String(S.score).padStart(6,'0');
+  const frac=S.hist.reduce((a,h)=>a+h.pos+(h.move?50:0)+h.ap,0)/(n*200);
+  $('oRank').textContent=RANKS.find(r=>frac>=r[0])[1];
+  $('oPos').textContent=f1(S.hist.reduce((a,h)=>a+h.d,0)/n)+'M';
+  $('oMove').textContent=Math.round(100*S.hist.filter(h=>h.move).length/n)+'%';
+  $('oAim').textContent=f1(S.hist.reduce((a,h)=>a+h.ad,0)/n)+'M';
+  const by={};S.hist.forEach(h=>(by[h.type]=by[h.type]||[]).push(h.pos+(h.move?50:0)+h.ap));
+  $('oBars').innerHTML=Object.keys(TYPES).filter(k=>by[k]).map(k=>{const v=Math.round(by[k].reduce((a,b)=>a+b,0)/by[k].length);
+    return `<div class="brow"><span>${TYPES[k].title}</span><div class="tr"><i style="width:${Math.max(2,v/2)}%"></i></div><em>${v}</em></div>`;}).join('');
+  const hs=loadHS(),qual=S.score>0&&(hs.length<5||S.score>hs[hs.length-1].s);
+  $('iniForm').hidden=!qual;renderHS();$('over').hidden=false;
+  SFX[frac>=.5?'good':'ok']();
+  if(qual)setTimeout(()=>{try{$('ini').focus();}catch(e){}},50);else $('bAgain').focus();
+}
+const HSKEY='padel-position-arcade-hs-v1';
+function loadHS(){try{const a=JSON.parse(localStorage.getItem(HSKEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.s==='number').slice(0,5):[];}catch(e){return[];}}
+function saveHS(a){try{localStorage.setItem(HSKEY,JSON.stringify(a.slice(0,5)));}catch(e){}}
+function renderHS(){
+  const hs=loadHS(),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const html=hs.length?hs.map((h,i)=>`<li><span>${i+1}. ${esc(h.n)}</span><span>${String(h.s).padStart(6,'0')}</span></li>`).join(''):'<li class="none"><span>NO SCORES YET</span></li>';
+  $('hsList').innerHTML=html;$('hsList2').innerHTML=html;
+}
+$('iniForm').addEventListener('submit',e=>{e.preventDefault();const n=($('ini').value||'AAA').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)||'AAA';
+  const hs=loadHS();hs.push({n,s:S.score});hs.sort((a,b)=>b.s-a.s);saveHS(hs);$('iniForm').hidden=true;renderHS();SFX.good();$('bAgain').focus();});
+
+/* ================= tutorial ================= */
+const TUT=[
+  ['THE GOAL','<p>Padel is won as a pair. Each round you watch a short rally. When the opponent is about to hit, the game freezes.</p><p>Move YOU to where you should be standing at that moment. Think of you and your partner as tied together by a rope: you move as a pair.</p>'],
+  ['MOVE YOUR PLAYER','<p>Drag the glowing orange player, or tap the court. Arrow keys work too.</p><p>Drag anywhere off the court to turn it, and pinch or scroll to zoom. <b>TV</b>/<b>SKY</b> switches camera and <b>RESET</b> puts the view back. Press <b>LOCK IN</b> when you are happy.</p>'],
+  ['CALL THE SHOT','<p>You get instant feedback: your score, what to fix, and the best spot. Then watch the point: if you left a gap, they hit through it!</p><p>When the ball reaches you, pick your shot (LOB, VOLLEY, BANDEJA, SMASH, CHIQUITA or DRIVE) and tap their court where you would aim. Then <b>HIT IT</b>.</p>'],
+  ['SCORING','<p>Up to 100 for your position, 50 for the right shot and 50 for your aim. Great positions in a row build a COMBO bonus.</p><p>You swap between the left and right sides during the game. The coach will help you through the first two rounds, with no clock.</p>'],
+];
+let tutI=0;
+function showTut(i){tutI=clamp(i,0,TUT.length-1);$('tPip').textContent=`${tutI+1} / ${TUT.length}`;$('tH').textContent=TUT[tutI][0];$('tBody').innerHTML=TUT[tutI][1];
+  $('tBack').disabled=tutI===0;$('tNext').textContent=tutI===TUT.length-1?"Let's play ▶":'Next ▶';}
+
+/* ================= input ================= */
+function camBtn(){$('bCam').textContent=camKey==='tv'?'TV':'SKY';}
+function toggleCam(){camKey=camKey==='tv'?'sky':'tv';camCustom=false;camBtn();SFX.blip();}
+function resetView(){camCustom=false;SFX.blip();}
+function moveYou(p){const s=S.scn;s.guess={x:clamp(p.x,.3,9.7),y:clamp(p.y,NET+.35,19.7)};place('you',s.guess);PL.you.dragT=performance.now();PL.you.tag=`YOU ${f1(s.guess.y-NET)}M`;}
+function setAim(p){S.choice.aim={x:clamp(p.x,.3,9.7),y:clamp(p.y,.3,NET-.3)};updateHit();}
+/* touch and mouse: on your half you move (or aim on theirs); anywhere else a drag turns the court; two fingers or the wheel zoom */
+const ptrs=new Map();let gesture=null;
+function userCam(){camCustom=true;CD=camCopy(CS);}
+cv.addEventListener('pointerdown',e=>{
+  audioInit();$('tip').hidden=true;
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault();
+  if(S.phase==='title')return;
+  if(ptrs.size>=2){const [a,b]=[...ptrs.values()];gesture={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,zoom:CS.zoom};return;}
+  const p=pick(e);
+  const ours=p&&p.x>-.4&&p.x<10.4&&p.y>NET-.5&&p.y<20.4, theirs=p&&p.x>-.6&&p.x<10.6&&p.y>-.8&&p.y<NET+.5;
+  if(S.phase==='place'&&ours){gesture={type:'you'};moveYou(p);}
+  else if(S.phase==='shot'&&theirs){gesture={type:'aim'};setAim(p);SFX.blip();}
+  else{gesture={type:'orbit',x:e.clientX,y:e.clientY};cv.classList.add('orbit');}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!gesture)return;
+  if(gesture.type==='pinch'){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()];CS.zoom=clamp(gesture.zoom*Math.hypot(a.x-b.x,a.y-b.y)/gesture.d,.6,2.8);userCam();return;}
+  if(gesture.type==='orbit'){const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture.x=e.clientX;gesture.y=e.clientY;CS.yaw-=dx*.008;CS.pitch=clamp(CS.pitch+dy*.005,.12,1.52);userCam();return;}
+  const p=pick(e);if(!p)return;
+  if(gesture.type==='you'&&S.phase==='place')moveYou(p);
+  else if(gesture.type==='aim'&&S.phase==='shot'&&p.y>-.8&&p.y<NET+.5)setAim(p);
+});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(gesture&&gesture.type==='pinch'){if(!ptrs.size)gesture=null;}else if(!ptrs.size)gesture=null;if(!ptrs.size)cv.classList.remove('orbit');};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{if(S.phase==='title')return;e.preventDefault();CS.zoom=clamp(CS.zoom*Math.exp(-e.deltaY*.0012),.6,2.8);userCam();},{passive:false});
+$('bCam').addEventListener('click',toggleCam);
+$('bReset').addEventListener('click',resetView);
+$('bWatch').addEventListener('click',watchPoint);
+for(const id of ['bNotes1','bNotes2'])$(id).addEventListener('click',()=>{SFX.blip();notes(true);});
+$('bCloseNotes').addEventListener('click',()=>notes(false));
+$('moves').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b||S.phase!=='shot')return;S.choice.move=b.dataset.m;SFX.blip();renderMoves();updateHit();});
+$('bLock').addEventListener('click',()=>{SFX.blip();lockPos(false);});
+$('bHit').addEventListener('click',()=>lockShot(false));
+$('bHint').addEventListener('click',()=>{if(S.phase!=='place'||S.scn.hint)return;S.scn.hint=true;$('bHint').disabled=true;SFX.blip();const h='HINT: '+(S.scn.type==='chiquita'?HINT.chiquita:HINT[S.scn.mode])+' Then slide towards the side the ball is on.';$('sHow').textContent=h;$('ssText').textContent=h;});
+$('bNext').addEventListener('click',()=>{SFX.blip();nextRound();});
+$('bReplay').addEventListener('click',()=>{SFX.blip();replay();});
+$('bSkip').addEventListener('click',()=>setSpeed(speedMul>1?1:3.5));
+$('bStart').addEventListener('click',()=>startGame(false));
+$('bTut').addEventListener('click',()=>{audioInit();SFX.blip();$('title').hidden=true;$('tut').hidden=false;showTut(0);$('tNext').focus();});
+$('tBack').addEventListener('click',()=>{SFX.blip();showTut(tutI-1);});
+$('tNext').addEventListener('click',()=>{SFX.blip();if(tutI===TUT.length-1)startGame(true);else showTut(tutI+1);});
+$('bAgain').addEventListener('click',()=>startGame(false));
+$('bTitle').addEventListener('click',()=>{toTitle();});
+$('bSound').addEventListener('click',()=>{audioInit();sound=!sound;$('bSound').textContent=sound?'♪ On':'♪ Off';$('bSound').setAttribute('aria-label',sound?'Sound on':'Sound off');if(sound)SFX.blip();});
+document.querySelectorAll('.opt button').forEach(b=>b.addEventListener('click',()=>{const o=b.dataset.o,v=b.dataset.v;S.settings[o]=o==='mode'?v:+v;
+  document.querySelectorAll(`.opt button[data-o="${o}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));audioInit();SFX.blip();}));
+document.addEventListener('keydown',e=>{
+  if(!$('title').hidden||!$('tut').hidden||!$('over').hidden)return;
+  const tag=e.target&&e.target.tagName;
+  if(S.phase==='place'){
+    const m={ArrowUp:[0,-.2],ArrowDown:[0,.2],ArrowLeft:[-.2,0],ArrowRight:[.2,0]}[e.key];
+    if(m){e.preventDefault();moveYou({x:S.scn.guess.x+m[0],y:S.scn.guess.y+m[1]});}
+    else if(e.key==='Enter'&&tag!=='BUTTON'){e.preventDefault();lockPos(false);}
+  } else if(S.phase==='shot'){
+    const n=+e.key;if(n>=1&&n<=6){S.choice.move=MOVES[n-1].id;renderMoves();updateHit();SFX.blip();}
+    const m={ArrowUp:[0,-.3],ArrowDown:[0,.3],ArrowLeft:[-.3,0],ArrowRight:[.3,0]}[e.key];
+    if(m){e.preventDefault();const a=S.choice.aim||{x:5,y:NET-5};setAim({x:a.x+m[0],y:a.y+m[1]});}
+    else if(e.key==='Enter'&&tag!=='BUTTON'&&S.choice.move&&S.choice.aim){e.preventDefault();lockShot(false);}
+  } else if(S.phase==='done'&&e.key==='Enter'&&tag!=='BUTTON'){e.preventDefault();nextRound();}
+  else if(S.phase==='fb1'&&e.key==='Enter'&&tag!=='BUTTON'){e.preventDefault();watchPoint();}
+  if(e.key==='c'||e.key==='C')toggleCam();
+  if(e.key==='v'||e.key==='V')resetView();
+  if(e.key==='Escape')notes(false);
+});
+document.addEventListener('visibilitychange',()=>{last=performance.now();});
+
+/* ================= title / attract mode ================= */
+function toTitle(){
+  ++animTok;stopTimer();S.phase='title';
+  for(const id of ['tut','over'])$(id).hidden=true;$('title').hidden=false;
+  resetWorld();place('you',{x:3,y:12.8});place('partner',{x:7,y:12.8});place('o1',{x:3,y:2});place('o2',{x:7,y:2});
+  PL.you.tag='';PL.partner.tag='';BALL.p=[5,10,1];
+  $('resCard').hidden=true;$('tip').hidden=true;fb(null);notes(false);bars('barWait');$('waitText').textContent='PRESS START';camCustom=false;
+  $('sTag').textContent='INSERT COIN';$('sTitle').textContent='Padel position';$('sText').textContent='Learn where to stand as a pair, then call the right shot. Press START.';$('sHow').textContent='';
+  S.round=0;S.scn=null;hud();renderHS();$('hTimer').style.visibility='hidden';
+  setTimeout(()=>{try{$('bStart').focus();}catch(e){}},30);
+}
+
+/* ================= boot and hot restore ================= */
+function start(d){
+  resize();
+  if(d&&d.settings&&d.phase&&d.scn&&!['title','over'].includes(d.phase)){
+    S=Object.assign(S,d);for(const id of ['title','tut','over'])$(id).hidden=true;
+    document.querySelectorAll('.opt button').forEach(x=>x.setAttribute('aria-pressed',String(String(S.settings[x.dataset.o])===x.dataset.v)));
+    setupScene(S.scn);hud();situation('');
+    const s=S.scn;
+    if(S.res2&&S.res&&S.res.hit){place('partner',s.ideal[other(s.role)]);const H=S.res.hit;place(H.who===s.role?'you':'partner',ourSpot(H.Q,H.oh));if(H.who!==s.role)place('you',s.ideal[s.role]);showDone();}
+    else if(S.res&&!S.res.hit&&S.phase!=='point'){place('o1',oppSpot(s.H));place('o2',s.O2);place('you',s.guess);BALL.p=[s.H.x,s.H.y,s.hz];swing('o1',s.high?'oh':'fh',true);showFb1(false);}
+    else if(S.res&&S.res.hit){place('partner',s.ideal[other(s.role)]);MARK={zones:true,best:s.ideal[s.role],guess:{...s.guess}};const H=S.res.hit;place(H.who===s.role?'you':'partner',ourSpot(H.Q,H.oh));if(H.who!==s.role)place('you',s.ideal[s.role]);BALL.p=[H.Q.x,H.Q.y,H.hq];toShot();}
+    else{S.res=null;S.phase='place';place('o1',oppSpot(s.H));place('o2',s.O2);place('you',s.guess);BALL.p=[s.H.x,s.H.y,s.hz];swing('o1',s.high?'oh':'fh',true);toPlace();}
+  } else toTitle();
+  requestAnimationFrame(t=>{last=t;frame(t);});
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.__padel={get S(){return S;},PL,BALL,MARK:()=>MARK,makeScn,shotsFor,cover,decide,bestShot,oppSegs,uAt,posOn,lockPos,lockShot,moveYou,setAim,nextRound,startGame,toggleCam,setSpeed,watchPoint,CS:()=>CS};
+}
+</script>
+</body>
+</html>
