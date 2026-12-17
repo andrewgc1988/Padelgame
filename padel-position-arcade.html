@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Padel position trainer</title>
-<meta name="claude:search" content="A 90s-style arcade padel game in 3D. Watch the rally freeze as the opponent is about to hit, drag your player to where you should stand as a pair, then pick your shot (lob, volley, bandeja, smash, chiquita, drive) and tap where to aim. Instant feedback after each decision, a court you can turn and zoom, scores, combos, side swaps, a tutorial and a high-score table, in neon colours with scanlines and chiptune sounds.">
+<meta name="claude:search" content="A 90s-style arcade padel game in 3D. Watch the rally freeze as the opponent is about to hit, drag your player to where you should stand as a pair, then pick your shot (lob, volley, bandeja, smash, chiquita, drive) and tap where to aim. Ball flights are checked against the net and the players before they play, and opponents volley back shots hit straight at them. Instant feedback after each decision, a looping replay of every point (with slow-mo) before the next round, a court you can turn and zoom, a Learn section with looping 3D demos of 11 positions and 9 shots, a Settings panel (sound, labels, court colour, surroundings, frames, and indoor terracotta hall or outdoor garden court presets), scores, combos, side swaps, a tutorial and a high-score table, in neon colours with scanlines and chiptune sounds.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@ html{background:var(--bg)}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#3a0a6b 0%,#14002e 55%,#0a0018 100%) fixed;color:var(--ink);font:22px/1.12 VT323,ui-monospace,monospace;overflow-x:clip;min-height:100svh}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 .px{font-family:'Press Start 2P',ui-monospace,monospace;font-weight:400;letter-spacing:.02em}
-button{font:12px/1.3 'Press Start 2P',ui-monospace,monospace;color:#22003d;cursor:pointer;min-height:44px;padding:10px 14px;border:3px solid #000;border-radius:0;background:linear-gradient(#fff36b,#ffb300);box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.55),4px 4px 0 #000;text-transform:uppercase}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;font:12px/1.3 'Press Start 2P',ui-monospace,monospace;color:#22003d;cursor:pointer;min-height:44px;padding:10px 14px;border:3px solid #000;border-radius:0;background:linear-gradient(#fff36b,#ffb300);box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.55),4px 4px 0 #000;text-transform:uppercase}
 button:active{transform:translate(2px,2px);box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.55),2px 2px 0 #000}
 button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
@@ -35,6 +35,7 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
 .hud .logo{color:var(--yel);text-shadow:2px 2px 0 var(--pink);font-size:12px;margin-right:auto}
 .hud span{color:var(--mute)}
 .hud i{font-style:normal}
+.hud span,.hud button{white-space:nowrap}
 .hud b{color:#fff;font-weight:400}
 .hud #hScore{color:var(--yel);font-size:14px}
 .hud #hCombo{color:var(--lime)}
@@ -45,11 +46,12 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
 <header class="hud" aria-live="polite">
   <span class="logo">PADEL POSITION</span>
   <span><i class="lbl">SCORE </i><b id="hScore">000000</b></span>
-  <span>RD <b id="hRound">-</b></span>
+  <span><i class="lbl">RD </i><b id="hRound">-</b></span>
   <span><i class="lbl">SIDE </i><b id="hSide">-</b></span>
   <span><b id="hCombo">x1</b></span>
   <div class="timer" id="hTimer" title="Decision clock"><i id="hTimerBar"></i></div>
-  <button type="button" class="dark" id="bSound" aria-label="Sound on">♪ On</button>
+  <button type="button" class="dark" id="bHome" aria-label="Back to the title screen">⌂<i class="lbl"> Home</i></button>
+  <button type="button" class="dark" id="bSet" aria-label="Settings" aria-haspopup="dialog">⚙<i class="lbl"> Settings</i></button>
 </header>
 
 <style>
@@ -87,14 +89,15 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
 .fb li.bad::before{background:var(--bad)}
 .fb p{margin:0 0 5px}
 .fb .key{color:var(--cyan);font-size:.92em}
+.fb.bot{cursor:pointer}.fb.mini ul,.fb.mini p{display:none}.fb.mini .fbh{margin-bottom:0}.fb .more{display:none;font:8px/1.4 'Press Start 2P',monospace;color:var(--cyan);flex:none}.fb.mini .more{display:inline}
 .fb .tot{font:9px/1.6 'Press Start 2P',monospace;color:var(--lime);margin:4px 0 0}
 .bar{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar[hidden],#tip[hidden],.card[hidden],#whyWrap[hidden],.ini[hidden],.fb[hidden]{display:none}
 .bar .grow{flex:1 1 160px}
 .bar p{margin:0;color:var(--mute);flex:1 1 160px}
-.moves{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;width:100%}
-.moves button{padding:8px 3px;font-size:10px;min-height:44px}
-.moves #bHit{grid-column:span 2}
+.moves{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
+.moves button{padding:6px 2px;font-size:10px;min-height:42px;letter-spacing:0;white-space:nowrap;overflow:hidden}
+.moves #bHit{grid-column:span 3}
 .nb{display:none}
 .panel{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:0 6px 6px 0;scrollbar-color:var(--pink) #14002e}
 .panel .close{display:none}
@@ -110,10 +113,10 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
   .fb{font-size:17px;right:8px;max-height:42%}
   .fb.top{right:62px}
   .moves{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-  .moves button{font-size:9px;min-height:42px;padding:6px 2px}
-  .bar button{min-height:42px;font-size:10px;padding:8px 10px}
+  .moves button{font-size:min(9px,2.35vw);min-height:38px;padding:4px 1px}
+  .bar>button{min-height:42px;font-size:10px;padding:8px 10px}
   .bar .grow{flex:1 1 90px}
-  .timer{flex:1 1 40px}
+  .timer{flex:1 1 30px;min-width:24px}
   .nb{display:inline-block}
   .panel{display:none}
   body.notes .panel{display:flex;position:fixed;inset:8px;z-index:30;background:rgba(12,0,30,.97);border:3px solid var(--cyan);box-shadow:0 0 0 3px #000;padding:10px}
@@ -121,7 +124,9 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
 }
 @media (max-height:560px) and (orientation:landscape){
   .hud{padding:4px 10px;font-size:9px}
-  .moves{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .moves{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .moves #bHit{grid-column:span 1}
+  .moves button{font-size:8px}
   .moves button,.bar button{min-height:38px;padding:4px 2px}
   .play{padding:6px 8px;gap:8px}
 }
@@ -149,7 +154,7 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
       <div class="moves" role="group" aria-label="Choose your shot"><div id="moves" style="display:contents"></div><button type="button" id="bHit" disabled>Pick a shot</button></div>
     </div>
     <div class="bar" id="barDone" hidden>
-      <button type="button" class="cyan" id="bReplay">Replay</button>
+      <button type="button" class="cyan" id="bSlow" aria-pressed="false">Slow-mo</button>
       <button type="button" class="dark nb" id="bNotes2">Notes</button>
       <button type="button" class="grow" id="bNext">Next round ▶</button>
     </div>
@@ -206,11 +211,31 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
 .blink{font:14px 'Press Start 2P',monospace;color:var(--yel);animation:blink 1s steps(2) infinite;margin:0 0 18px}
 @keyframes blink{50%{opacity:0}}
 .tbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:22px}
-.tbtns button{font-size:14px;padding:16px 20px;min-width:240px}
+.tbtns button{font-size:14px;padding:16px 20px;min-width:220px}
+@media (max-width:600px){.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tbtns button{min-width:0;font-size:12px;padding:14px 8px}.tbtns #bTut{grid-column:1/-1;order:3}.title{font-size:34px}}
 .opts{display:grid;gap:10px;justify-content:center;margin:0 auto 20px;max-width:560px}
 .opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .opt>span{font:10px 'Press Start 2P',monospace;color:var(--mute);min-width:9em;text-align:right}
 .opt button{min-height:38px;padding:6px 10px;font-size:10px;box-shadow:3px 3px 0 #000}
+.setcorner{position:absolute;top:10px;right:10px;min-height:36px;padding:6px 10px;font-size:9px;box-shadow:3px 3px 0 #000;z-index:1}
+/* settings: a panel beside the court so colour changes show live */
+#settings{position:fixed;z-index:30;right:10px;top:52px;bottom:10px;width:min(390px,calc(100% - 20px));display:flex;flex-direction:column;background:#12002c;border:3px solid var(--cyan);box-shadow:6px 6px 0 #000}
+#settings[hidden]{display:none}
+.sethead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 12px;border-bottom:2px solid #3d1c74}
+.sethead h2{font:12px/1.4 'Press Start 2P',monospace;color:var(--yel);margin:0;text-shadow:2px 2px 0 #000}
+.sethead button{min-height:36px;padding:6px 12px;font-size:10px;box-shadow:3px 3px 0 #000}
+.setbody{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 12px;text-align:left}
+.setg{margin:12px 0 0}
+.setg h3{font:9px/1.5 'Press Start 2P',monospace;color:var(--cyan);margin:0 0 7px;letter-spacing:.5px}
+.seg{display:flex;flex-wrap:wrap;gap:7px}
+.seg button{flex:1 1 auto;min-height:36px;padding:6px 8px;font-size:9px;box-shadow:3px 3px 0 #000;flex-direction:column;gap:3px}
+.seg button small{font:15px/1 VT323,monospace;text-transform:none;opacity:.85}
+.seg.venues button,.seg.labs button{flex:1 1 100%;align-items:flex-start;text-align:left}
+.seg.sw button{flex:1 1 30%;flex-direction:row;justify-content:flex-start;font-size:8px}
+.chip{display:inline-block;width:16px;height:16px;flex:none;border:2px solid #000;box-shadow:1px 1px 0 rgba(255,255,255,.4)}
+.setnote{font-size:16px;color:var(--mute);margin:14px 0 0}
+@media (max-width:760px) and (orientation:portrait){#settings{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:54svh}.seg.labs button,.seg.venues button{flex:1 1 30%;font-size:8px}.seg.labs button small,.seg.venues button small{display:none}.setg{margin-top:10px}}
+@media (max-height:520px) and (orientation:landscape){#settings{top:8px;bottom:8px;width:min(420px,60vw)}}
 .hs{background:rgba(0,0,0,.45);border:3px solid var(--cyan);padding:12px;max-width:420px;margin:0 auto;box-shadow:5px 5px 0 #000}
 .hs h3{font:11px 'Press Start 2P',monospace;color:var(--pink);margin:0 0 8px}
 .hs ol{margin:0;padding:0;list-style:none;font:11px/2 'Press Start 2P',monospace}
@@ -237,6 +262,7 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
 .ini input{width:6.5em;font:22px 'Press Start 2P',monospace;text-align:center;text-transform:uppercase;background:#000;color:var(--yel);border:3px solid var(--cyan);padding:8px}
 </style>
 <div class="screen" id="title">
+  <button type="button" class="dark setcorner" id="bSetT" aria-haspopup="dialog">⚙ Settings</button>
   <div class="box">
     <p class="sub">★ 1 PLAYER · 2 RACKETS ★</p>
     <h1 class="title">PADEL<br>POSITION</h1>
@@ -245,10 +271,9 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
     <div class="tbtns">
       <button type="button" id="bStart">Start</button>
       <button type="button" class="pink" id="bTut">Start with tutorial</button>
+      <button type="button" class="cyan" id="bLearn">Learn</button>
     </div>
     <div class="opts">
-      <div class="opt"><span>ROUNDS</span><button type="button" data-o="rounds" data-v="5">5</button><button type="button" data-o="rounds" data-v="10" aria-pressed="true">10</button><button type="button" data-o="rounds" data-v="20">20</button></div>
-      <div class="opt"><span>SWAP SIDES</span><button type="button" data-o="swap" data-v="1">Every round</button><button type="button" data-o="swap" data-v="2" aria-pressed="true">Every 2</button><button type="button" data-o="swap" data-v="3">Every 3</button></div>
       <div class="opt"><span>MODE</span><button type="button" data-o="mode" data-v="arcade" aria-pressed="true">Arcade 20s</button><button type="button" data-o="mode" data-v="practice">Practice, no clock</button></div>
     </div>
     <div class="hs"><h3>HIGH SCORES</h3><ol id="hsList"></ol></div>
@@ -264,6 +289,86 @@ body{height:100svh;overflow:hidden;display:flex;flex-direction:column}
       <div class="tnav"><button type="button" class="dark" id="tBack">◀ Back</button><button type="button" id="tNext">Next ▶</button></div>
     </div>
   </div>
+</div>
+
+<style>
+#learn{place-items:start center}
+.lwrap{width:min(780px,100%);text-align:center}
+.lmenu{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 18px}
+.lmenu button{font-size:clamp(13px,3vw,18px);padding:28px 10px;flex-direction:column}
+.lmenu button small{display:block;font:20px/1 VT323,monospace;text-transform:none;margin-top:10px}
+.lfoot{display:flex;justify-content:center;gap:12px;margin:8px 0 4px}
+#lView{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;gap:8px;padding:10px clamp(8px,1.6vw,16px);background:radial-gradient(120% 80% at 50% 0%,#3a0a6b 0%,#14002e 60%,#0a0018 100%)}
+#lView[hidden]{display:none}
+.lvhead{display:flex;align-items:center;gap:8px}
+.lvhead .kick{flex:1;text-align:center;font-size:10px;color:var(--cyan)}
+.lvhead button{min-height:38px;font-size:10px;padding:6px 10px;box-shadow:3px 3px 0 #000}
+.lvbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:12px}
+.lstage{position:relative;min-height:0;border:3px solid var(--cyan);box-shadow:0 0 0 3px #000,0 0 22px rgba(0,240,255,.4);background:#0a0420;overflow:hidden}
+#lcv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#lcap{position:absolute;left:8px;right:8px;top:8px;font:10px/1.6 'Press Start 2P',monospace;color:var(--yel);text-shadow:2px 2px 0 #000;background:rgba(0,0,0,.55);padding:6px 9px;pointer-events:none}
+#lcap:empty{display:none}
+.ltext{min-height:0;overflow-y:auto;background:var(--card);border:3px solid var(--pink);box-shadow:5px 5px 0 #000;padding:10px 12px;text-align:left}
+.ltext h3{font:13px/1.4 'Press Start 2P',monospace;color:var(--yel);margin:2px 0 8px}
+.ltext p{margin:0 0 7px;font-size:21px;line-height:1.05}
+.ltext p b{color:var(--cyan);font-weight:400}
+.lvnav{display:flex;align-items:center;gap:8px}
+.lvnav>button{min-height:42px;font-size:10px;padding:6px 10px}
+.ldots{flex:1;display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px}
+.ldots>:first-child{margin-left:auto}.ldots>:last-child{margin-right:auto}
+.ldots button{flex:none;min-height:32px;min-width:32px;padding:4px;font-size:9px;box-shadow:2px 2px 0 #000}
+.ldots button[aria-current=true]{background:linear-gradient(#c6ff00,#5fd400);color:#0b2200}
+@media (max-width:900px) and (orientation:portrait){.lvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}.ltext{max-height:40svh}.ltext p{font-size:19px}}
+@media (max-height:560px) and (orientation:landscape){.lvbody{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.ltext p{font-size:18px}}
+#quit .tcard{text-align:center}
+#quit .tbtns{margin:16px 0 0}
+</style>
+<div class="screen" id="learn" hidden>
+  <div class="lwrap">
+    <p class="sub">LEARN</p>
+    <div id="lMenu">
+      <div class="lmenu">
+        <button type="button" class="cyan" id="lPos">Positions<small>Where to stand and when</small></button>
+        <button type="button" class="pink" id="lHits">Hits<small>Which shot, when, and where to aim</small></button>
+      </div>
+    </div>
+    <div class="lfoot"><button type="button" class="dark" id="lBack">◀ Back</button></div>
+  </div>
+  <div id="lView" hidden>
+    <div class="lvhead"><button type="button" class="dark" id="lvMenu">◀ Menu</button><p class="kick" id="lvTag">POSITIONS · 1/11</p><button type="button" class="cyan" id="lvReset" title="Reset the view">Reset</button></div>
+    <div class="lvbody">
+      <div class="lstage"><canvas id="lcv" aria-label="3D court showing the position or shot, played on a loop. Drag to turn it."></canvas><div id="lcap" aria-live="polite"></div></div>
+      <div class="ltext"><h3 id="lvTitle"></h3><div id="lvText"></div></div>
+    </div>
+    <div class="lvnav"><button type="button" id="lvPrev">◀ Prev</button><div class="ldots" id="lDots"></div><button type="button" id="lvNext">Next ▶</button></div>
+  </div>
+</div>
+<aside id="settings" hidden role="dialog" aria-modal="false" aria-labelledby="setTitle">
+  <div class="sethead"><h2 id="setTitle">⚙ SETTINGS</h2><button type="button" id="setClose">Done</button></div>
+  <div class="setbody">
+    <section class="setg"><h3>Venue</h3><div class="seg venues">
+      <button type="button" data-venue="arcade">Arcade<small>Neon 90s arena</small></button>
+      <button type="button" data-venue="hall">Terracotta hall<small>Indoor · terracotta turf · black frames</small></button>
+      <button type="button" data-venue="garden">Garden courts<small>Outdoor · three blue courts · black frames</small></button>
+    </div></section>
+    <section class="setg"><h3>Sound</h3><div class="seg"><button type="button" data-k="sound" data-v="on">♪ On</button><button type="button" data-k="sound" data-v="off">Off</button></div></section>
+    <section class="setg"><h3>Labels</h3><div class="seg labs">
+      <button type="button" data-t="tags">Player names<small>YOU · PARTNER</small></button>
+      <button type="button" data-t="zones">Court zones<small>NET ZONE · NO MAN'S LAND</small></button>
+      <button type="button" data-t="coach">Coach markers<small>BEST SPOT · AIM · distance</small></button>
+    </div></section>
+    <section class="setg"><h3>Court colour</h3><div class="seg sw"><button type="button" data-k="court" data-v="neon"><i class="chip" style="background:#1f48ff"></i>Neon blue</button><button type="button" data-k="court" data-v="blue"><i class="chip" style="background:#2366c8"></i>Blue</button><button type="button" data-k="court" data-v="green"><i class="chip" style="background:#2f8a4f"></i>Green</button><button type="button" data-k="court" data-v="terracotta"><i class="chip" style="background:#c2613a"></i>Terracotta</button><button type="button" data-k="court" data-v="grey"><i class="chip" style="background:#59626e"></i>Grey</button><button type="button" data-k="court" data-v="purple"><i class="chip" style="background:#6a2fd2"></i>Purple</button></div></section>
+    <section class="setg"><h3>Area</h3><div class="seg"><button type="button" data-k="area" data-v="neon">Neon arcade</button><button type="button" data-k="area" data-v="hall">Indoor hall</button><button type="button" data-k="area" data-v="garden">Garden</button><button type="button" data-k="area" data-v="plain">Plain</button></div></section>
+    <section class="setg"><h3>Frames &amp; fences</h3><div class="seg"><button type="button" data-k="frame" data-v="neon">Neon</button><button type="button" data-k="frame" data-v="black">Black</button><button type="button" data-k="frame" data-v="white">White</button></div></section>
+    <p class="setnote">Saved on this device. Changes show on the court straight away.</p>
+  </div>
+</aside>
+<div class="screen" id="quit" hidden>
+  <div class="box"><div class="tcard">
+    <h2>QUIT TO TITLE?</h2>
+    <p>Are you sure? Your score for this game will be lost.</p>
+    <div class="tbtns"><button type="button" class="pink" id="qYes">Yes, quit</button><button type="button" id="qNo">No, keep playing</button></div>
+  </div></div>
 </div>
 
 <div class="screen" id="over" hidden>
@@ -308,7 +413,7 @@ const SIDE={L:'LEFT',R:'RIGHT'}, SIDEFULL={L:'left side (revés)',R:'right side 
 
 /* ================= situations ================= */
 const TYPES={
-  lob:{title:'Lob over their heads',mode:'attack',depth:2.75,corner:true,bd:[8.6,9.3],od:[5.2,6.8],sd:[7.6,8.4],os:'net',hz:.9,
+  lob:{title:'Lob over their heads',mode:'attack',depth:2.75,corner:true,bd:[8.6,9.3],od:[5.0,6.3],sd:[7.6,8.4],os:'net',hz:.9,
     text:h=>`${h.W} lifted a deep lob over both opponents, who were up at the net. ${cap(h.O)} has had to turn and chase it into the back corner, and will play it off the glass.`,
     d1:'A good lob is your ticket to the net. While they turn and chase it, you both move forward together and take the net.',
     d2:'Stop about 2.5–3 m from the net: close enough to volley, far enough back to cover the counter-lob that usually comes out of the corner.'},
@@ -321,11 +426,11 @@ const TYPES={
     d1:'You keep the net, but they have time, so give yourself time too: sit about 3 m off the net.',
     d2:'From there a hard drive does not rush you, and you are one quick step from an overhead if they lob.'},
   netduel:{title:'They own the net',mode:'defend',depth:8.0,bx:[1.2,8.8],bd:[2.4,3.2],od:[2.4,3.2],sd:[7.4,8.2],os:'netside',hz:1.1,
-    text:h=>`Both opponents are at the net. ${h.W} drove a ball through at a comfortable height and ${h.O} is about to volley it.`,
+    text:(h,s)=>`Both opponents are at the net, ${s.offNet?'standing a little way off it':'right up close to it'}. ${h.W} drove a ball through at a comfortable height and ${h.O} is about to volley it.`,
     d1:'When they hold the net, you defend from the back: about 2 m in front of the back glass, a step behind the service line.',
     d2:'From there deep volleys come off the glass to you, and you are still close enough to chase down a short one.'},
   overhead:{title:'Short lob, overhead coming',mode:'defend',depth:8.5,bx:[2.0,8.0],bd:[4.6,5.8],od:[2.6,3.4],sd:[5.8,6.4],os:'net',hz:2.6,high:true,
-    text:h=>`${h.P} lob fell short, and your team started drifting forward. ${cap(h.O)} is under it near their service line, lining up a bandeja.`,
+    text:(h,s)=>`${h.P} lob fell short, and your team started drifting forward. ${cap(h.O)} is under it near their service line, lining up ${s.power?'a big flat smash':'a bandeja'}.`,
     d1:'A short lob means they are attacking, so get back. Defend from about 1.5 m in front of the back glass.',
     d2:"Their overhead will bounce deep and come off the back glass. Being deep gives you room to play the rebound instead of having it bounce at your feet in no man's land."},
   chiquita:{title:'Ball at their feet',mode:'defend',depth:7.0,bx:[1.5,8.5],bd:[3.4,4.4],od:[2.6,3.2],sd:[7.8,8.4],os:'coming',hz:.35,
@@ -356,7 +461,8 @@ function makeScn(type,role){
   const hs=oppSpot(H);
   const o1s=T.os==='net'?{x:lerp(hs.x,5,.35),y:NET-2.8}:T.os==='back'?{x:lerp(hs.x,5,.4),y:NET-7.8}:T.os==='netside'?{x:lerp(hs.x,5,.35),y:hs.y}:{x:hs.x,y:NET-6.4};
   const o2s=T.os==='net'?{x:O2.x,y:NET-2.8}:{...O2};
-  const s={type,mode:T.mode,depth:T.depth,H,O2,start,hitter,role,high:!!T.high,hint:false,hz:T.hz,o1s,o2s};
+  const s={type,mode:T.mode,depth:T.depth,H,O2,start,hitter,role,high:!!T.high,hint:false,hz:T.hz,o1s,o2s,
+    power:type==='overhead'&&Math.random()<.5, offNet:type==='netduel'&&((NET-H.y)+(NET-O2.y))/2>=2.8};
   s.ideal=idealFor(s); s.guess={...start[role]};
   return s;
 }
@@ -368,21 +474,22 @@ function shotsFor(s){
   const nCross=wide?`wide down your ${dw<0?'right':'left'}`:'cross-court';
   const out=[];
   const drive=(id_,name,I,gap)=>{const E=ext(H,I,19.55);out.push({id:id_,kind:'drive',name,gap,pts:[H,I,E],win:[NET+.8,NET+4.3],R:2.1,w:3});};
-  const deep=(id_,name,I,b,gap)=>{const B=ext(H,I,NET+b),Wp=ext(H,I,19.75),Rb={x:clamp(Wp.x+(Wp.x-B.x)*.15,.25,9.75),y:19.75-1.7};
-    out.push({id:id_,kind:'deep',name,gap,b,pts:[H,B,Wp,Rb],win:[NET+b+.8,19.8],R:2.3,w:3});};
+  // a smash comes off the back glass high and further out, and is played on the rebound
+  const deep=(id_,name,I,b,gap)=>{const B=ext(H,I,NET+b),Wp=ext(H,I,19.75),Rb={x:clamp(Wp.x+(Wp.x-B.x)*.15,.25,9.75),y:19.75-(s.power?2.4:1.7)};
+    out.push({id:id_,kind:'deep',name,gap,b,pts:[H,B,Wp,Rb],win:s.power?[Rb.y-.2,19.8]:[NET+b+.8,19.8],segFrom:s.power?2:0,R:2.3,w:3});};
   if(s.mode==='attack'){
     drive('line',`a drive ${nLine}`,{x:lp.x+dw*1.0,y},'the line was left open');
     drive('middle','a drive through the middle',{x:mp.x+dw*mo,y},'the middle was left open');
     drive('cross',`a drive ${nCross}`,{x:mp.x-dw*1.0,y},'the wide ball was left open');
     for(const r of ['L','R'])drive('zone'+r,'a drive straight into your zone',{x:id[r].x,y},'your zone was left empty');
     const ld=s.type==='pressure'?4.0:s.type==='neutral'?5.3:5.0;
-    const I={x:lp.x-dw*.4,y:NET+ld};
-    out.push({id:'lob',kind:'lob',name:s.type==='pressure'?'a scrambled lob':'a lob over your heads',gap:'nobody could get under the lob',pts:[H,ext(H,I,NET+(s.type==='pressure'?6.5:8.6))],win:[I.y-.25,I.y+.25],R:3.0,w:2});
+    for(const [k,p,o] of [['lob',lp,-dw],['lob2',mp,dw]]){const I={x:p.x+o*.4,y:NET+ld};
+      out.push({id:k,kind:'lob',name:s.type==='pressure'?'a scrambled lob':'a lob over your heads',gap:'nobody could get under the lob',pts:[H,ext(H,I,NET+(s.type==='pressure'?6.5:8.6))],win:[I.y-.25,I.y+.25],R:3.0,w:2});}
     for(const [k,p] of [['short',lp],['short2',mp]]){const I2={x:p.x+(k==='short'?-dw:dw)*.3,y:NET+3.8};
       out.push({id:k,kind:'short',name:'a soft dipping ball',gap:'the ball dropped short in front of you',pts:[H,I2,{x:I2.x,y:I2.y+.8}],win:[I2.y-.4,I2.y+.4],R:2.4,w:1});}
   } else {
     const b=s.type==='overhead'?7.3:s.type==='chiquita'?6.3:6.5;
-    const verb=s.type==='overhead'?'bandeja':'volley';
+    const verb=s.type==='overhead'?(s.power?'smash':'bandeja'):'volley';
     deep('line',`a deep ${verb} ${nLine}`,{x:lp.x+dw*1.0,y},b,'the line was left open');
     deep('middle',`a deep ${verb} through the middle`,{x:mp.x+dw*mo,y},b,'the middle was left open');
     deep('cross',`a deep ${verb} ${nCross}`,{x:mp.x-dw*1.1,y},b,'the wide ball was left open');
@@ -393,9 +500,9 @@ function shotsFor(s){
   }
   return out;
 }
-function nearest(pts,P,win){
+function nearest(pts,P,win,from=0){
   let best=null,bd=1e9;
-  for(let i=0;i<pts.length-1;i++){
+  for(let i=from;i<pts.length-1;i++){
     const a=pts[i],b=pts[i+1],vx=b.x-a.x,vy=b.y-a.y;
     let t0=0,t1=1;
     if(Math.abs(vy)<1e-9){if(a.y<win[0]||a.y>win[1])continue;}
@@ -408,7 +515,7 @@ function nearest(pts,P,win){
   return best;
 }
 function cover(P,sh,mode){
-  const dep=P.y-NET, Q=nearest(sh.pts,P,sh.win)||nearest(sh.pts,P,[-99,99]);
+  const dep=P.y-NET, Q=nearest(sh.pts,P,sh.win,sh.segFrom||0)||nearest(sh.pts,P,[-99,99]);
   const d=dist(P,Q);
   let ok=d<=sh.R, why='';
   if(mode==='attack'){
@@ -424,7 +531,10 @@ function cover(P,sh,mode){
 function decide(s){
   const shots=shotsFor(s), role=s.role, pr=other(role), id=s.ideal;
   const rows=shots.map(sh=>{
-    const cy=cover(s.guess,sh,s.mode), cp=cover(id[pr],sh,s.mode), ok=cy.ok||cp.ok;
+    const cy=cover(s.guess,sh,s.mode), cp=cover(id[pr],sh,s.mode);
+    // a ball that flies within racket reach of where you stand, at volley height, is one you'd simply volley: it can't count as getting past you
+    if(!cy.ok&&['reach','split','lob','short'].includes(cy.why)&&reachable(oppSegs(s,sh),s.guess,.9))cy.ok=true;
+    const ok=cy.ok||cp.ok;
     const sp=['split','nml','feet','glass'].includes(cy.why)?3:0;
     return{sh,cy,ok,m:ok?-1:sp+Math.min(cy.d-sh.R,cp.d-sh.R)};
   });
@@ -433,8 +543,8 @@ function decide(s){
   if(bad.length){pick=bad[0];exploit=true;}
   else{
     const mine=rows.filter(r=>{const a=cover(id[role],r.sh,s.mode),b=cover(id[pr],r.sh,s.mode);return a.ok&&(!b.ok||a.d<=b.d);});
-    const pool=mine.length?mine:rows,tot=pool.reduce((n,r)=>n+r.sh.w,0);
-    let k=Math.random()*tot;pick=pool.find(r=>(k-=r.sh.w)<0)||pool[0];
+    const pool=mine.length?mine:rows,kinds=[...new Set(pool.map(r=>r.sh.kind))],kk=kinds[Math.floor(Math.random()*kinds.length)];
+    const sub=pool.filter(r=>r.sh.kind===kk);pick=sub[Math.floor(Math.random()*sub.length)];
   }
   const sh=pick.sh,cL=cover(id.L,sh,s.mode),cR=cover(id.R,sh,s.mode);
   const coverer=(cL.ok&&(!cR.ok||cL.d<=cR.d))||(!cL.ok&&!cR.ok&&cL.d<cR.d)?'L':'R';
@@ -473,38 +583,70 @@ function whyList(s){
 }
 
 /* ================= shot choice: which move and where to aim ================= */
-const MOVES=[{id:'lob',n:'Lob'},{id:'chiquita',n:'Chiquita'},{id:'drive',n:'Drive'},{id:'volley',n:'Volley'},{id:'bandeja',n:'Bandeja'},{id:'smash',n:'Smash'}];
+const MOVES=[{id:'lob',n:'Lob'},{id:'chiquita',n:'Chiquita'},{id:'drive',n:'Drive'},{id:'volley',n:'Volley'},{id:'drop',n:'Drop shot',b:'Drop'},{id:'bandeja',n:'Bandeja'},{id:'vibora',n:'Víbora',b:'Vibora'},{id:'smash',n:'Smash'},{id:'bajada',n:'Bajada'}];
 const MN=Object.fromEntries(MOVES.map(m=>[m.id,m.n]));
-function bestShot(s,kind,Q){
-  const mid=clamp((s.H.x+s.O2.x)/2,3,7), cross=Q.x<5?7.4:2.6, side=Q.x<5?7.9:2.1;
-  if(s.mode==='attack'&&kind==='lob'){
-    if(s.type==='pressure') return{move:'smash',target:{x:mid,y:NET-5.5},alt:{bandeja:30},
-      why:'Their lob is short and weak, close to the net: SMASH it. Hit down hard around their service line, between them, so the bounce kicks high off the back glass.'};
-    return{move:'bandeja',target:{x:side,y:NET-8.2},alt:{smash:20},
-      why:'A lob you can reach but not kill: play a BANDEJA. It keeps you at the net. Slice it deep into the back corner, cross-court, so it dies low off the side glass.'};
+const UP=m=>MN[m].toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// the coach's best shot for the ball that reached you, where to aim it, and part marks for a reasonable second choice
+function bestShot(s,sh,Q,hq,cov){
+  const kind=sh.kind, mid=clamp((s.H.x+s.O2.x)/2,3,7), cross=Q.x<5?7.4:2.6, side=Q.x<5?7.9:2.1;
+  if(s.mode==='attack'){
+    if(kind==='lob'){
+      if(s.type==='pressure') return{move:'smash',target:{x:mid,y:NET-5.5},alt:{bandeja:30,vibora:30},
+        why:'Their lob is short and weak, close to the net: SMASH it. Hit down hard around their service line, between them, so the bounce kicks high off the back glass.'};
+      if(s.type==='lob'&&cov==='R') return{move:'vibora',target:{x:Q.x<5?9.2:.8,y:NET-6.8},alt:{bandeja:35,smash:15},
+        why:'The lob is on your forehand side and not too high: play a VÍBORA. Slice it hard with sidespin into the side glass near their back corner, so it comes off low and fast.'};
+      return{move:'bandeja',target:{x:side,y:NET-8.2},alt:{vibora:30,smash:15},
+        why:'A lob you can reach but not kill: play a BANDEJA. It keeps you at the net. Slice it deep into the back corner, cross-court, so it dies low off the side glass.'};
+    }
+    if(kind==='short') return{move:'volley',target:{x:mid,y:NET-8.0},alt:{drop:15},
+      why:"It's dipping at your feet, so don't go for a winner. Get low, VOLLEY it back deep through the middle and keep the net."};
+    if(s.type==='pressure') return{move:'drop',target:{x:s.H.x<5?7.2:2.8,y:NET-1.4},alt:{volley:30},
+      why:'Both opponents are pinned deep at their back glass and the ball sits up for you: play a DROP SHOT. Cushion it just over the net, away from them, so it dies before they get there.'};
+    if(s.type==='lob') return{move:'volley',target:{x:clamp(s.O2.x,1,9),y:Math.min(NET-.8,s.O2.y+.7)},alt:{drop:20},
+      why:"One opponent is still stuck in no man's land: VOLLEY at their feet. A low ball there is very hard to get back."};
+    return{move:'volley',target:{x:mid,y:NET-8.0},alt:{drop:15},
+      why:"You're at the net and the ball hasn't bounced: VOLLEY. Send it deep through the middle: it keeps them pinned at the back and makes them hesitate over who takes it."};
   }
-  if(s.mode==='attack') return{move:'volley',target:{x:mid,y:NET-8.0},alt:{},
-    why:kind==='short'?"It's dipping at your feet, so don't go for a winner. Get low, VOLLEY it back deep through the middle and keep the net."
-      :"You're at the net and the ball hasn't bounced: VOLLEY. Send it deep through the middle: it keeps them pinned at the back and makes them hesitate over who takes it."};
+  if(kind==='deep'&&s.type==='overhead'&&s.power) return{move:'bajada',target:{x:mid,y:NET-3.0},alt:{lob:30,drive:15},
+    why:'Their smash came off your back glass high: play a BAJADA. Hit it on the way down, at about shoulder height, low through the middle at their feet. Then move forward.'};
+  if(kind==='deep'&&s.type==='netduel'&&s.offNet) return{move:'chiquita',target:{x:mid,y:NET-2.2},alt:{lob:30},
+    why:'They are standing a little way off the net, so a CHIQUITA dips at their feet and makes them volley up. Play it soft through the middle, then step up.'};
   if(s.type==='chiquita'&&kind==='drop') return{move:'drive',target:{x:clamp(mid,3.5,6.5),y:NET-3.0},alt:{volley:35},
     why:'They had to volley up, so the ball floats: attack it. DRIVE it low and hard through the middle at their feet, then follow it in to the net.'};
   return{move:'lob',target:{x:cross,y:NET-8.4},alt:{chiquita:30},
-    why:"Both opponents are at the net, so LOB over them. Go cross-court, the longest distance, and land it in the last 2 m before their back glass. Then move up together and take the net."};
+    why:s.type==='netduel'&&!s.offNet?"They're right up close to the net, so LOB over them. Go cross-court, the longest distance, and land it in the last 2 m before their back glass. Then move up together."
+      :"Both opponents are at the net, so LOB over them. Go cross-court, the longest distance, and land it in the last 2 m before their back glass. Then move up together and take the net."};
 }
+const PAIRS={
+  'smash>bandeja':'Safe, but this lob was short and weak enough to finish with a smash.',
+  'smash>vibora':'A víbora keeps it in play, but this lob was short and weak enough to smash.',
+  'bandeja>smash':"Only smash a lob you're well under. This one keeps going, so the bandeja is the percentage shot.",
+  'bandeja>vibora':'A víbora can work, but with this lob the bandeja gives you more control.',
+  'vibora>bandeja':'A bandeja is safe, but on your forehand with a lower lob the víbora puts on more pressure.',
+  'vibora>smash':'Too risky to smash this one. Slice it with a víbora.',
+  'drop>volley':'A deep volley is safe, but both opponents are pinned at the back: a drop shot wins the point.',
+  'volley>drop':'A drop shot only works when both opponents are deep. Here they can reach it.',
+  'lob>chiquita':"They're tight to the net, so a chiquita gets cut off. Lob over them.",
+  'chiquita>lob':"A lob works, but they're standing off the net: a chiquita at their feet makes them volley up.",
+  'bajada>lob':'A lob is safe, but this ball came off the glass high enough to attack with a bajada.',
+  'bajada>drive':'Right idea to attack, but a ball this high off the glass is a bajada, hit down from shoulder height.',
+  'drive>volley':'If you can take it in the air a volley works too, but attacking it low is the move.',
+  'drive>chiquita':'Too soft: this floating ball is there to be attacked.',
+  'drive>lob':'They are at the net but the ball is begging to be attacked. Hit it low instead.',
+};
 function moveVerdict(s,kind,hq,chosen,best){
   if(!chosen) return 'Time ran out before you picked a shot.';
   if(chosen===best.move) return `${MN[chosen]}: the right call.`;
-  const a=s.mode==='attack';
-  if((chosen==='smash'||chosen==='bandeja')&&hq<1.7) return `A ${MN[chosen].toLowerCase()} needs a ball above your head, and this one isn't.`;
-  if(chosen==='volley'&&kind==='deep') return "This ball has bounced off the glass, so it isn't a volley.";
-  if(chosen==='bandeja'&&s.type==='pressure') return 'Safe, but this lob was short enough to finish with a smash.';
-  if(chosen==='smash'&&kind==='lob') return "Only smash a lob you're well under. This one keeps going, so the bandeja is the percentage shot.";
+  const a=s.mode==='attack', P=PAIRS[`${best.move}>${chosen}`];
+  if(P) return P;
+  if(['smash','bandeja','vibora'].includes(chosen)&&hq<1.7) return `A ${MN[chosen].toLowerCase()} needs a ball above your head, and this one isn't.`;
+  if(chosen==='bajada') return "A bajada is for a high ball coming off your own back glass, and this isn't one.";
+  if((chosen==='volley'||chosen==='drop')&&kind==='deep') return "This ball has bounced off the glass, so you can't volley it.";
   if(a&&(chosen==='lob'||chosen==='chiquita')) return "That's a shot from the back. At the net, keep the pressure on and take the ball early.";
   if(a&&chosen==='drive') return 'Letting it drop at the net leaves it at your feet. Take it out of the air.';
-  if(chosen==='chiquita') return best.move==='drive'?'Too soft: this floating ball is there to be attacked.':'A chiquita can work when the ball is low, but here the lob is the safer way to win back the net.';
-  if(chosen==='volley') return best.move==='drive'?'If you can take it in the air a volley works too, but attacking it low is the move.':'A volley from there just feeds two net players. Lob over them instead.';
-  if(chosen==='drive') return 'A hard drive at two net players usually comes straight back at you. Lob them instead.';
-  if(chosen==='lob') return 'They are at the net but the ball is begging to be attacked. Hit it low instead.';
+  if(chosen==='drop') return 'A drop shot from back here just gives the net players an easy ball.';
+  if(chosen==='drive') return 'A hard drive at two net players usually comes straight back at you.';
+  if(chosen==='volley') return 'A volley from there just feeds two net players.';
   return 'Not the best choice here.';
 }
 const aimPts=d=>d<=.8?50:Math.max(0,Math.round(50*(1-(d-.8)/3.2)));
@@ -513,7 +655,7 @@ const aimPts=d=>d<=.8?50:Math.max(0,Math.round(50*(1-(d-.8)/3.2)));
 let AC=null, sound=true;
 function audioInit(){ if(AC) return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
 function tone(f,d,type='square',v=.05,slide=1,at=0){
-  if(!AC||!sound) return;
+  if(!AC||!sound||S.phase==='learn') return;
   try{ const t=AC.currentTime+at, o=AC.createOscillator(), g=AC.createGain();
     o.type=type; o.frequency.setValueAtTime(f,t); if(slide!==1) o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
     g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }catch(e){}
@@ -529,11 +671,16 @@ const SFX={
   decide:()=>{tone(988,.08);tone(988,.08,'square',.05,1,.14)},
   swap:()=>[784,523,784,523].forEach((f,i)=>tone(f,.08,'square',.05,1,i*.08)),
 };
+// the looping replay after each round plays without sound
+const QUIET=new Proxy({},{get:()=>()=>{}}), fx=()=>S.phase==='done'?QUIET:SFX;
 
 /* ================= game state ================= */
-let S={settings:{rounds:10,swap:2,mode:'arcade'},phase:'title',round:0,score:0,combo:0,firstRole:'L',hist:[],scn:null,res:null,res2:null,bag:[],last:null,tut:false,choice:{move:null,aim:null}};
+let S={settings:{rounds:10,swap:1,mode:'arcade'},phase:'title',round:0,score:0,combo:0,firstRole:'L',hist:[],scn:null,res:null,res2:null,bag:[],last:null,tut:false,choice:{move:null,aim:null}};
 let animTok=0, speedMul=1, camKey='tv';
-function setSpeed(v){speedMul=v;const b=document.getElementById('bSkip');if(b)b.textContent=v>1?'Normal ▶':'Skip ▶▶';}
+let paused=false,savedMul=1;
+function setSpeed(v){if(paused)savedMul=v;else speedMul=v;const b=document.getElementById('bSkip');if(b)b.textContent=v>1?'Normal ▶':'Skip ▶▶';}
+function pause(){if(paused)return;paused=true;savedMul=speedMul;speedMul=0;}
+function resume(){if(!paused)return;paused=false;speedMul=savedMul;}
 const roleFor=r=>Math.floor((r-1)/S.settings.swap)%2===0?S.firstRole:other(S.firstRole);
 function nextType(){
   if(S.tut&&S.round===1) return S.last='lob';
@@ -590,14 +737,41 @@ function pick(e){
   return{x:P[0]+5,y:NET-P[1]};
 }
 
+/* ================= look: sound, labels, court colour, surroundings, frames (saved in this browser) ================= */
+const LOOK_KEY='padel-position-arcade-look-v1';
+const COURTS={neon:['Neon blue','#1f48ff'],blue:['Blue','#2366c8'],green:['Green','#2f8a4f'],terracotta:['Terracotta','#c2613a'],grey:['Grey','#59626e'],purple:['Purple','#6a2fd2']};
+const AREAS={neon:'Neon arcade',hall:'Indoor hall',garden:'Garden',plain:'Plain'};
+const FRAMES={
+  neon:{name:'Neon',edge:'rgba(0,240,255,.75)',near:'rgba(0,240,255,.35)',glass:'rgba(0,240,255,.07)',mesh:'rgba(0,240,255,.35)',post:'#ff2bd6',w:1.5},
+  black:{name:'Black',edge:'rgba(10,10,12,.95)',near:'rgba(10,10,12,.3)',glass:'rgba(215,238,255,.10)',mesh:'rgba(10,10,12,.55)',post:'#111',w:2.2},
+  white:{name:'White',edge:'rgba(255,255,255,.92)',near:'rgba(255,255,255,.42)',glass:'rgba(255,255,255,.08)',mesh:'rgba(255,255,255,.5)',post:'#f2f2f2',w:2}};
+// two set-ups modelled on local clubs: an indoor hall with terracotta turf, and three outdoor blue courts in a garden; both with black frames
+const VENUES={
+  arcade:{name:'Arcade',sub:'Neon 90s arena',court:'neon',area:'neon',frame:'neon'},
+  hall:{name:'Terracotta hall',sub:'Indoor · terracotta turf · black frames',court:'terracotta',area:'hall',frame:'black'},
+  garden:{name:'Garden courts',sub:'Outdoor · three blue courts · black frames',court:'blue',area:'garden',frame:'black'}};
+const LOOK_DEF={sound:true,tags:true,zones:true,coach:true,court:'neon',area:'neon',frame:'neon'};
+let LOOK={...LOOK_DEF};
+try{const o=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');for(const k in LOOK_DEF)if(o&&k in o&&typeof o[k]===typeof LOOK_DEF[k])LOOK[k]=o[k];}catch(e){}
+if(!COURTS[LOOK.court])LOOK.court='neon';if(!AREAS[LOOK.area])LOOK.area='neon';if(!FRAMES[LOOK.frame])LOOK.frame='neon';
+sound=LOOK.sound;
+function saveLook(){try{localStorage.setItem(LOOK_KEY,JSON.stringify(LOOK));}catch(e){}}
+const venueOf=L=>Object.keys(VENUES).find(k=>VENUES[k].court===L.court&&VENUES[k].area===L.area&&VENUES[k].frame===L.frame)||null;
+
 /* ================= drawing ================= */
-const cv=$('cv'), ctx=cv.getContext('2d');
+const cv=$('cv'), lcv=$('lcv');let ctx=cv.getContext('2d');
 let CW=0,CH=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);}
-const ro=new ResizeObserver(resize); ro.observe(cv);
+// draw into the Learn viewer while it is open, otherwise into the game stage
+function target(){
+  const c=S.phase==='learn'&&!$('lView').hidden?lcv:cv;
+  DPR=Math.min(2,window.devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight,W=Math.round(w*DPR),H=Math.round(h*DPR);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  CW=w;CH=h;ctx=c.getContext('2d');
+}
 const STARS=Array.from({length:70},()=>[Math.random(),Math.random()*.45,Math.random()]);
 const CROWD=Array.from({length:150},(_,i)=>({u:Math.random(),v:Math.random(),c:['#ff2bd6','#00f0ff','#ffe600','#c6ff00','#ff8a00','#ffffff'][i%6]}));
-function drawBackdrop(){
+function backNeon(){
   const g=ctx.createLinearGradient(0,0,0,CH);
   g.addColorStop(0,'#090024');g.addColorStop(.45,'#2a0656');g.addColorStop(1,'#12002b');
   ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
@@ -613,8 +787,79 @@ function drawBackdrop(){
   for(const c of CROWD){const p=[-7.6+c.u*15.2,11.9+c.v*2.9,.35+c.v*3.6];if(camZ(p)<NEAR)continue;const q=VW.proj(p),s=Math.max(1.5,.16*VW.F/q.z);ctx.fillStyle=c.c;ctx.globalAlpha=.75;ctx.fillRect(q.x-s/2,q.y-s/2,s,s);}
   ctx.globalAlpha=1;
 }
+// surroundings: chosen in Settings (Area)
+function drawBackdrop(){({hall:backHall,garden:backGarden,plain:backPlain}[LOOK.area]||backNeon)();}
+const fillQ=(pts,col)=>{ctx.fillStyle=col;ctx.beginPath();if(poly(ctx,pts))ctx.fill();};
+const sky=(top,bot)=>{const g=ctx.createLinearGradient(0,0,0,CH);g.addColorStop(0,top);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);};
+// only draw scenery that is further from the camera than the middle of the court, so nothing blocks your view of the play
+const behind=p=>camZ(p)>camZ([0,0,0]);
+function backPlain(){sky('#14141b','#24242e');fillQ([[-40,-50,0],[40,-50,0],[40,50,0],[-40,50,0]],'#1d1d25');}
+// indoor hall: sports floor, walls, ceiling with rows of light panels
+function backHall(){
+  sky('#22242b','#3a3c44');
+  const e=VW.eye,X=14,Y=24,H=10;
+  fillQ([[-X,-Y,0],[X,-Y,0],[X,Y,0],[-X,Y,0]],'#43454e');
+  ctx.strokeStyle='rgba(255,255,255,.035)';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=-X;x<=X;x+=2)seg(ctx,[x,-Y,.002],[x,Y,.002]);for(let y=-Y;y<=Y;y+=2)seg(ctx,[-X,y,.002],[X,y,.002]);ctx.stroke();
+  const wall=(pts,band)=>{fillQ(pts,'#5a5e69');fillQ(band,'#2f323a');};
+  if(e[1]<Y)wall([[-X,Y,0],[X,Y,0],[X,Y,H],[-X,Y,H]],[[-X,Y,0],[X,Y,0],[X,Y,1.3],[-X,Y,1.3]]);
+  if(e[1]>-Y)wall([[-X,-Y,0],[X,-Y,0],[X,-Y,H],[-X,-Y,H]],[[-X,-Y,0],[X,-Y,0],[X,-Y,1.3],[-X,-Y,1.3]]);
+  if(e[0]<X)wall([[X,-Y,0],[X,Y,0],[X,Y,H],[X,-Y,H]],[[X,-Y,0],[X,Y,0],[X,Y,1.3],[X,-Y,1.3]]);
+  if(e[0]>-X)wall([[-X,-Y,0],[-X,Y,0],[-X,Y,H],[-X,-Y,H]],[[-X,-Y,0],[-X,Y,0],[-X,Y,1.3],[-X,-Y,1.3]]);
+  if(e[2]<H){fillQ([[-X,-Y,H],[X,-Y,H],[X,Y,H],[-X,Y,H]],'#24262c');
+    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=2;ctx.beginPath();for(let y=-Y+4;y<Y;y+=4)seg(ctx,[-X,y,H-.02],[X,y,H-.02]);ctx.stroke();
+    for(const x of [-4.5,4.5])for(let y=-16;y<=16;y+=8){
+      fillQ([[x-1.7,y-.6,H-.05],[x+1.7,y-.6,H-.05],[x+1.7,y+.6,H-.05],[x-1.7,y+.6,H-.05]],'rgba(255,246,214,.16)');
+      fillQ([[x-1.3,y-.3,H-.06],[x+1.3,y-.3,H-.06],[x+1.3,y+.3,H-.06],[x-1.3,y+.3,H-.06]],'#fff8e2');}}
+  // soft pool of light on the court
+  const c=VW.proj([0,0,0]);if(c){const r=Math.min(CW,CH)*.8,gl=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,r);gl.addColorStop(0,'rgba(255,240,210,.16)');gl.addColorStop(1,'rgba(255,240,210,0)');ctx.fillStyle=gl;ctx.fillRect(0,0,CW,CH);}
+}
+// outdoor garden club: grass, three courts side by side, hedges and flower borders, trees, floodlights and a clubhouse
+const rand=(()=>{let x=7;return()=>{x=(x*16807)%2147483647;return(x-1)/2147483646;};})();
+const TREES=[];for(let i=0;i<46;i++){const a=rand()*Math.PI*2,rx=22+rand()*14,ry=17+rand()*12;TREES.push({x:Math.cos(a)*rx,y:Math.sin(a)*ry,r:1.6+rand()*1.4,h:2.2+rand()*1.6,c:['#2f7a34','#2a6e30','#3b8a3a','#24622b'][i%4]});}
+const BLOOMS=[];for(let i=0;i<260;i++){const t=rand(),side=i%4,u=rand()*2-1;const x=side<2?u*18.5:(side===2?-1:1)*(18.2+t*.8),y=side<2?(side===0?-1:1)*(13.2+t*.8):u*13.5;BLOOMS.push({x,y,c:['#ff5fa2','#ffd23f','#ffffff','#b07cff','#ff8a3d'][i%5]});}
+function cage(ox){ // the frame and glass outline of a neighbouring court
+  const FR=FRAMES[LOOK.frame];ctx.strokeStyle=FR.edge;ctx.lineWidth=1.2;ctx.beginPath();
+  for(const sy of [-1,1]){seg(ctx,[ox-5,sy*10,3],[ox+5,sy*10,3]);seg(ctx,[ox-5,sy*10,4],[ox+5,sy*10,4]);for(const sx of [-5,5]){seg(ctx,[ox+sx,sy*10,0],[ox+sx,sy*10,4]);seg(ctx,[ox+sx,sy*10,3],[ox+sx,sy*8,3]);seg(ctx,[ox+sx,sy*8,3],[ox+sx,sy*6,2]);seg(ctx,[ox+sx,sy*6,2],[ox+sx,sy*6,3]);}}
+  for(const sx of [-5,5]){seg(ctx,[ox+sx,-6,3],[ox+sx,6,3]);for(let y=-6;y<=6;y+=2.5)seg(ctx,[ox+sx,y,0],[ox+sx,y,3]);}
+  seg(ctx,[ox-5,0,.9],[ox+5,0,.9]);ctx.stroke();
+}
+function backGarden(){
+  sky('#4b9fdc','#cdeafb');
+  fillQ([[-70,-70,0],[70,-70,0],[70,70,0],[-70,70,0]],'#3f8b3b');
+  for(let y=-60;y<60;y+=6)fillQ([[-70,y,.001],[70,y,.001],[70,y+3,.001],[-70,y+3,.001]],'rgba(255,255,255,.045)');
+  fillQ([[-18,-13,.002],[18,-13,.002],[18,13,.002],[-18,13,.002]],'#9ba1a7');
+  // the two neighbouring courts
+  for(const ox of [-11.5,11.5]){
+    fillQ([[ox-5,-10,.003],[ox+5,-10,.003],[ox+5,10,.003],[ox-5,10,.003]],COURTS[LOOK.court][1]);
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;ctx.beginPath();
+    for(const y of [-6.95,6.95])seg(ctx,[ox-5,y,.004],[ox+5,y,.004]);seg(ctx,[ox,-6.95,.004],[ox,6.95,.004]);ctx.stroke();
+    fillQ([[ox-5,0,0],[ox+5,0,0],[ox+5,0,.88],[ox-5,0,.88]],'rgba(10,10,20,.35)');
+    cage(ox);
+  }
+  // flower borders around the club
+  for(const b of BLOOMS){const p=[b.x,b.y,.35];if(camZ(p)<NEAR)continue;const q=VW.proj(p),sz=Math.max(1.5,.22*VW.F/q.z);ctx.fillStyle=b.c;ctx.fillRect(q.x-sz/2,q.y-sz/2,sz,sz);}
+  // scenery, furthest first: trees, floodlights, clubhouse
+  const obj=[];
+  for(const t of TREES)if(behind([t.x,t.y,0]))obj.push({z:camZ([t.x,t.y,t.h]),d:()=>{
+    const b=VW.proj([t.x,t.y,0]),top=VW.proj([t.x,t.y,t.h]);if(!b||!top)return;
+    ctx.strokeStyle='#5b3d24';ctx.lineWidth=Math.max(2,.35*VW.F/b.z);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(top.x,top.y);ctx.stroke();
+    const rr=t.r*VW.F/top.z;ctx.fillStyle=t.c;for(const [dx,dy,k] of [[0,0,1],[-.55,.25,.75],[.55,.3,.7],[0,-.45,.7]]){ctx.beginPath();ctx.arc(top.x+dx*rr,top.y+dy*rr-rr*.4,rr*k,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.arc(top.x-rr*.25,top.y-rr*.75,rr*.45,0,Math.PI*2);ctx.fill();}});
+  for(const x of [-17,-6,6,17])for(const y of [-11.6,11.6])if(behind([x,y,0]))obj.push({z:camZ([x,y,4]),d:()=>{
+    ctx.strokeStyle='#1a1a1e';ctx.lineWidth=Math.max(2,.12*VW.F/Math.max(NEAR,camZ([x,y,3])));ctx.beginPath();seg(ctx,[x,y,0],[x,y,7]);ctx.stroke();
+    fillQ([[x-.45,y,6.7],[x+.45,y,6.7],[x+.45,y,7.15],[x-.45,y,7.15]],'#22242a');fillQ([[x-.38,y,6.75],[x+.38,y,6.75],[x+.38,y,6.95],[x-.38,y,6.95]],'#fff6d6');}});
+  for(const sy of [-1,1]){const y0=sy*17,y1=sy*23;if(behind([0,y0,0]))obj.push({z:camZ([0,(y0+y1)/2,2]),d:()=>{
+    const e=VW.eye,X0=-9,X1=9,Hc=3.6,f=(pts,c)=>fillQ(pts,c);
+    if(sy*e[1]<sy*y0){f([[X0,y0,0],[X1,y0,0],[X1,y0,Hc],[X0,y0,Hc]],'#efe6d6');
+      for(let x=X0+1;x<X1-1;x+=2.6)f([[x,y0-.01*sy,.9],[x+1.9,y0-.01*sy,.9],[x+1.9,y0-.01*sy,2.9],[x,y0-.01*sy,2.9]],'#8fc7dc');}
+    if(e[0]>X1)f([[X1,y0,0],[X1,y1,0],[X1,y1,Hc],[X1,y0,Hc]],'#d9cfbd');
+    if(e[0]<X0)f([[X0,y0,0],[X0,y1,0],[X0,y1,Hc],[X0,y0,Hc]],'#d9cfbd');
+    f([[X0-.6,y0-.8*sy,Hc],[X1+.6,y0-.8*sy,Hc],[X1+.6,y1,Hc+.5],[X0-.6,y1,Hc+.5]],'#4b3526');}});}
+  obj.sort((a,b)=>b.z-a.z).forEach(o=>o.d());
+}
 function drawCourt(){
-  ctx.fillStyle='#1f48ff';ctx.beginPath();if(poly(ctx,[[-5,-10,0],[5,-10,0],[5,10,0],[-5,10,0]]))ctx.fill();
+  ctx.fillStyle=COURTS[LOOK.court][1];ctx.beginPath();if(poly(ctx,[[-5,-10,0],[5,-10,0],[5,10,0],[-5,10,0]]))ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.05)';
   for(let i=0;i<20;i+=2){ctx.beginPath();if(poly(ctx,[[-5,-10+i,0],[5,-10+i,0],[5,-9+i,0],[-5,-9+i,0]]))ctx.fill();}
   ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,VW.F*.004);ctx.beginPath();
@@ -625,18 +870,20 @@ function drawCourt(){
   if(MARK.zones){
     const Z=[[0,4.3,'rgba(0,240,255,.13)','NET ZONE'],[4.3,6.7,'rgba(255,77,109,.22)',"NO MAN'S LAND"],[6.7,10,'rgba(198,255,0,.10)','DEFENCE']];
     for(const [a,b,c,t] of Z){ctx.fillStyle=c;ctx.beginPath();if(poly(ctx,[[-5,-a,.004],[5,-a,.004],[5,-b,.004],[-5,-b,.004]]))ctx.fill();
-      if(S.phase!=='shot'&&S.phase!=='shotplay')PILLS.push({p:[-5.6,-(a+b)/2,0],t,bg:'rgba(0,0,0,.65)',fg:'#fff',small:true,align:'right'});}
+      // the same zones, fainter, on their side: you can see who is caught in no man's land
+      ctx.globalAlpha=.6;ctx.beginPath();if(poly(ctx,[[-5,a,.004],[5,a,.004],[5,b,.004],[-5,b,.004]]))ctx.fill();ctx.globalAlpha=1;
+      if(S.phase!=='shot'&&S.phase!=='shotplay')PILLS.push({p:[-5.6,-(a+b)/2,0],t,bg:'rgba(0,0,0,.65)',fg:'#fff',small:true,align:'right',kind:'zones'});}
   }
 }
 function drawWalls(near){
-  const e=VW.eye;
-  const pane=(pts,isNear)=>{if(isNear!==near)return;ctx.beginPath();if(!poly(ctx,pts))return;if(!isNear){ctx.fillStyle='rgba(0,240,255,.07)';ctx.fill();}ctx.strokeStyle=isNear?'rgba(0,240,255,.35)':'rgba(0,240,255,.75)';ctx.lineWidth=1.5;ctx.stroke();};
+  const e=VW.eye,FR=FRAMES[LOOK.frame];
+  const pane=(pts,isNear)=>{if(isNear!==near)return;ctx.beginPath();if(!poly(ctx,pts))return;if(!isNear){ctx.fillStyle=FR.glass;ctx.fill();}ctx.strokeStyle=isNear?FR.near:FR.edge;ctx.lineWidth=FR.w;ctx.stroke();};
   for(const sy of [-1,1]){
     pane([[-5,sy*10,0],[5,sy*10,0],[5,sy*10,3],[-5,sy*10,3]],sy*e[1]>10);
     for(const sx of [-1,1]) pane([[sx*5,sy*10,0],[sx*5,sy*10,3],[sx*5,sy*8,3],[sx*5,sy*6,2],[sx*5,sy*6,0]],sx*e[0]>5);
   }
   if(!near){
-    ctx.strokeStyle='rgba(0,240,255,.35)';ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.beginPath();
+    ctx.strokeStyle=FR.mesh;ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.beginPath();
     for(const sx of [-1,1]){seg(ctx,[sx*5,-6,2],[sx*5,-6,3]);seg(ctx,[sx*5,-6,3],[sx*5,6,3]);seg(ctx,[sx*5,6,3],[sx*5,6,2]);for(let y=-5;y<=5;y+=2.5)seg(ctx,[sx*5,y,0],[sx*5,y,3]);}
     for(const sy of [-1,1])seg(ctx,[-5,sy*10,4],[5,sy*10,4]);
     ctx.stroke();ctx.setLineDash([]);
@@ -647,7 +894,7 @@ function drawNet(){
   ctx.fillStyle='rgba(10,0,30,.45)';ctx.beginPath();if(poly(ctx,[[-5.2,0,0],...top,[5.2,0,0]]))ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=.8;ctx.beginPath();for(let x=-5;x<=5;x+=.5)seg(ctx,[x,0,0],[x,0,.88]);ctx.stroke();
   ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,VW.F*.006);ctx.beginPath();for(let i=1;i<top.length;i++)seg(ctx,top[i-1],top[i]);ctx.stroke();
-  ctx.strokeStyle='#ff2bd6';ctx.lineWidth=Math.max(3,VW.F*.01);ctx.beginPath();seg(ctx,[-5.3,0,0],[-5.3,0,.95]);seg(ctx,[5.3,0,0],[5.3,0,.95]);ctx.stroke();
+  ctx.strokeStyle=FRAMES[LOOK.frame].post;ctx.lineWidth=Math.max(3,VW.F*.01);ctx.beginPath();seg(ctx,[-5.3,0,0],[-5.3,0,.95]);seg(ctx,[5.3,0,0],[5.3,0,.95]);ctx.stroke();
 }
 function groundMarks(){
   const t=performance.now()/1000;
@@ -658,15 +905,19 @@ function groundMarks(){
   if(MARK.guess) ringM(MARK.guess,.5,'#ff8a00',[6,4]);
   const quiet=S.phase==='shot'||S.phase==='shotplay';
   if(MARK.best){ringM(MARK.best,.55,'#fff',null,'rgba(255,255,255,.18)');const c=W3(MARK.best.x,MARK.best.y,.01);ctx.beginPath();seg(ctx,V.add(c,[-.85,0,0]),V.add(c,[.85,0,0]));seg(ctx,V.add(c,[0,-.85,0]),V.add(c,[0,.85,0]));ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
-    if(!quiet)PILLS.push({p:V.add(c,[0,.95,0]),t:'BEST SPOT',bg:'#fff',fg:'#22003d'});
-    if(!quiet&&MARK.guess&&dist(MARK.guess,MARK.best)>.9){const g=MARK.guess,m=mix(g,MARK.best,.5);PILLS.push({p:W3(m.x,m.y,0),t:f1(dist(g,MARK.best))+' M',bg:'#000',fg:'#ffe600',small:true});}}
-  if(MARK.aim){ringM(MARK.aim,.45,'#ff8a00',[6,4],'rgba(255,138,0,.18)');PILLS.push({p:W3(MARK.aim.x,MARK.aim.y,0),t:MARK.aimLabel||'AIM',bg:'#ff8a00',fg:'#22003d',small:true,dy:-16});}
-  if(MARK.bestAim){ringM(MARK.bestAim,.75,'#3dff8a',null,'rgba(61,255,138,.2)');PILLS.push({p:W3(MARK.bestAim.x,MARK.bestAim.y,0),t:MARK.bestAimLabel||'BEST AIM',bg:'#3dff8a',fg:'#002b14',small:true,dy:18});}
+    if(!quiet)PILLS.push({p:V.add(c,[0,.95,0]),t:'BEST SPOT',bg:'#fff',fg:'#22003d',kind:'coach'});
+    if(!quiet&&MARK.guess&&dist(MARK.guess,MARK.best)>.9){const g=MARK.guess,m=mix(g,MARK.best,.5);PILLS.push({p:W3(m.x,m.y,0),t:f1(dist(g,MARK.best))+' M',bg:'#000',fg:'#ffe600',small:true,kind:'coach'});}}
+  if(MARK.rope){const a=W3(PL.you.x,PL.you.y,.02),b=W3(PL.partner.x,PL.partner.y,.02);ctx.strokeStyle='#ffe600';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();seg(ctx,a,b);ctx.stroke();ctx.setLineDash([]);}
+  if(MARK.cross){const c=W3(MARK.cross.x,MARK.cross.y,.02);ctx.strokeStyle='#ff4d6d';ctx.lineWidth=6;ctx.beginPath();seg(ctx,V.add(c,[-.7,-.7,0]),V.add(c,[.7,.7,0]));seg(ctx,V.add(c,[-.7,.7,0]),V.add(c,[.7,-.7,0]));ctx.stroke();}
+  if(MARK.aim){ringM(MARK.aim,.45,'#ff8a00',[6,4],'rgba(255,138,0,.18)');PILLS.push({p:W3(MARK.aim.x,MARK.aim.y,0),t:MARK.aimLabel||'AIM',bg:'#ff8a00',fg:'#22003d',small:true,dy:-16,kind:'coach'});}
+  if(MARK.bestAim){ringM(MARK.bestAim,.75,'#3dff8a',null,'rgba(61,255,138,.2)');PILLS.push({p:W3(MARK.bestAim.x,MARK.bestAim.y,0),t:MARK.bestAimLabel||'BEST AIM',bg:'#3dff8a',fg:'#002b14',small:true,dy:18,kind:'coach'});}
   for(const b of [BALL,GHOST]) if(b.p&&b.p[2]>-.1&&Math.abs(b.p[0]-5)<5.6){const c=W3(b.p[0],b.p[1],.005);ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();if(poly(ctx,ring(c,.12+.02*b.p[2],14)))ctx.fill();}
 }
+// a path is drawn behind the ball as it flies (upto), never ahead of it
 function drawPaths(){
-  for(const P of PATHS){ctx.strokeStyle=P.c;ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.globalAlpha=.85;ctx.beginPath();
-    for(let i=1;i<P.pts.length;i++)seg(ctx,W3(...P.pts[i-1]),W3(...P.pts[i]));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+  for(const P of PATHS){const pts=P.segs?pathOf(P.segs,P.upto||0):P.pts;if(!pts||pts.length<2)continue;
+    ctx.strokeStyle=P.c;ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.globalAlpha=.85;ctx.beginPath();
+    for(let i=1;i<pts.length;i++)seg(ctx,W3(...pts[i-1]),W3(...pts[i]));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
 }
 /* players: chunky outlined stick figures */
 const TEAMC={us:{body:'#ff8a00',hi:'#ffd23f',head:'#ffe9a8'},them:{body:'#ff2bd6',hi:'#ff9af0',head:'#ffd0f6'}};
@@ -708,7 +959,7 @@ function drawPlayer(P){
   const rp=[];for(let i=0;i<20;i++){const a=i/20*Math.PI*2;rp.push(V.add(J.rk,V.add(V.mul(J.dir,.15*Math.cos(a)),V.mul(side,.13*Math.sin(a)))));}
   limb(J.rW,V.add(J.rk,V.mul(J.dir,-.13)),'#222',.035);
   ctx.beginPath();if(poly(ctx,rp)){ctx.fillStyle=P.team==='us'?'rgba(0,240,255,.55)':'rgba(255,230,0,.55)';ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2.5;ctx.stroke();}
-  if(P.tag) PILLS.push({p:V.add(J.head,[0,0,.28]),t:P.tag,bg:you?'#00f0ff':P.team==='us'?'#ffd23f':'#ff2bd6',fg:'#22003d'});
+  if(P.tag) PILLS.push({p:V.add(J.head,[0,0,.28]),t:P.tag,bg:you?'#00f0ff':P.team==='us'?'#ffd23f':'#ff2bd6',fg:'#22003d',kind:'tags'});
 }
 function drawBall(B,col){
   if(!B.p) return;
@@ -720,6 +971,7 @@ function drawBall(B,col){
 function drawPills(){
   const placed=[];
   for(const L of PILLS){
+    if(L.kind&&LOOK[L.kind]===false)continue;   // labels switched off in Settings
     if(camZ(L.p)<NEAR)continue;const q=VW.proj(L.p);
     ctx.font=`${L.small?8:9}px "Press Start 2P", monospace`;const tw=ctx.measureText(L.t).width+10,th=L.small?16:18;
     let x=L.align==='right'?q.x-tw:q.x-tw/2,y=q.y-th-(L.dy||0)*-1-(L.dy?0:4);
@@ -762,7 +1014,7 @@ function frame(now){
   }
   if(S.phase==='title'&&BALL.p){const t=now/1000;BALL.p=[5+3*Math.sin(t*.9),10+6*Math.sin(t*.45),1+1.4*Math.abs(Math.sin(t*1.8))];}
   tickTimer(dt);
-  draw();
+  target();draw();
   requestAnimationFrame(frame);
 }
 
@@ -782,11 +1034,13 @@ const TSCALE=1.25; // the game runs a little slower than real time so you can fo
 function segDur(segs){return segs.reduce((n,s)=>n+s.T,0);}
 function posOn(segs,u){for(const s of segs){if(u<=s.T)return ballistic(s.a,s.b,s.T,u);u-=s.T;}const L=segs[segs.length-1];return L.b.slice();}
 async function fly(B,segs,tok,upto,onT){
+  safeNet(segs);   // last check before the ball is hit (the builders already do this, so it normally changes nothing)
   const tot=upto==null?segDur(segs):upto;
   B.trail=[];
   let bounced=new Set();
   return tween(tot*1000*TSCALE,t=>{const u=t*tot;B.p=posOn(segs,u);B.trail.push(B.p.slice());if(B.trail.length>14)B.trail.shift();
-    let acc=0;segs.forEach((s,i)=>{acc+=s.T;if(u>=acc&&!bounced.has(i)&&s.b[2]<.1){bounced.add(i);SFX.bounce();}});onT&&onT(t,u);},tok);
+    for(const P of PATHS)if(P.segs===segs)P.upto=u;
+    let acc=0;segs.forEach((s,i)=>{acc+=s.T;if(u>=acc&&!bounced.has(i)&&s.b[2]<.1){bounced.add(i);fx().bounce();}});onT&&onT(t,u);},tok);
 }
 function pathOf(segs,upto){const tot=upto==null?segDur(segs):upto,out=[];for(let i=0;i<=40;i++)out.push(posOn(segs,tot*i/40));return out;}
 
@@ -799,27 +1053,113 @@ function rallySegs(s){
     netduel:()=>[[[H.x,H.y,h],.8]],
     overhead:()=>[[[H.x,H.y,h],1.6]],
     chiquita:()=>[[[H.x,H.y,h],1.05]]}[s.type]();
-  let a=R0;return T.map(([b,t])=>{const sg={a,b,T:t};a=b;return sg;});
+  let a=R0;return safeNet(T.map(([b,t])=>{const sg={a,b,T:t};a=b;return sg;}));
 }
 function oppSegs(s,sh){
   const P=sh.pts.map(p=>[p.x,p.y]), z0=s.hz;
-  const Z={drive:[z0,1.05,.45],lob:[z0,.03],short:[z0,.35,.05],deep:[z0,.03,1.0,.8],drop:[z0,.03,.3,.03]}[sh.kind];
+  const Z={drive:[z0,1.05,.45],lob:[z0,.03],short:[z0,.35,.05],deep:s.power?[z0,.03,2.3,1.9]:[z0,.03,1.0,.8],drop:[z0,.03,.3,.03]}[sh.kind];
   const out=[];
   for(let i=0;i<P.length-1;i++){
     const d=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);
-    const T={drive:[d/15,d/11],lob:[s.type==='pressure'?2.0:1.75],short:[d/8,.2],deep:[d/(s.high?16:14),d/9,.5],drop:[.75,.55,.25]}[sh.kind][i];
+    const T={drive:[d/15,d/11],lob:[s.type==='pressure'?2.0:1.75],short:[d/8,.2],deep:s.power?[d/19,d/11,.6]:[d/(s.high?16:14),d/9,.5],drop:[.75,.55,.25]}[sh.kind][i];
     out.push({a:[...P[i],Z[i]],b:[...P[i+1],Z[i+1]],T:Math.max(.12,T)});
   }
-  return out;
+  return safeNet(out);
 }
 // time along the 3D path where the 2D intercept point (segment, fraction) is reached
 function uAt(segs,Q){let u=0;for(let i=0;i<Q.seg;i++)u+=segs[i].T;return u+segs[Q.seg].T*Q.t;}
-const MOVE_T={lob:2.0,chiquita:1.1,drive:.72,volley:.8,bandeja:1.0,smash:.5};
-function ourSegs(from,to,move){
-  const T=MOVE_T[move]||.9, A=[to.x,to.y,.03], out=[{a:from,b:A,T}];
+const MOVE_T={lob:2.0,chiquita:1.1,drive:.72,volley:.8,drop:.9,bandeja:1.0,vibora:.8,smash:.5,bajada:.7};
+function ourSegs(from,to,move,tk=1){
+  const T=(MOVE_T[move]||.9)*tk, A=[to.x,to.y,.03], out=[{a:from,b:A,T}];
   if(move==='smash') out.push({a:A,b:[to.x+(to.x-from[0])*.1,.06,2.6],T:.55});
   else{const dy=to.y-from[1],dx=to.x-from[0],L=Math.hypot(dx,dy)||1;out.push({a:A,b:[clamp(to.x+dx/L*1.6,.2,9.8),clamp(to.y+dy/L*1.6,.1,19.9),.03],T:move==='chiquita'?.3:.42});}
-  return out;
+  return safeNet(out);
+}
+
+/* ================= physics checks: the net and the players' bodies ================= */
+// the net is 0.88 m high in the middle and 0.92 m at the posts
+const netTop=x=>.88+.04*Math.min(1,Math.abs(x-5)/5), NET_GAP=.2;
+// checked before every flight: any part that would clip the net gets a higher arc (more time in the air), so it clears the tape by NET_GAP and still lands on the same spot
+function safeNet(segs){
+  for(const sg of segs){
+    const ya=sg.a[1]-NET,yb=sg.b[1]-NET;if(ya*yb>=0)continue;
+    const k=ya/(ya-yb),need=netTop(lerp(sg.a[0],sg.b[0],k))+NET_GAP-lerp(sg.a[2],sg.b[2],k);
+    if(.5*GRAV*sg.T*sg.T*k*(1-k)<need)sg.T=Math.sqrt(2*need/(GRAV*k*(1-k)))+.005;
+  }
+  return segs;
+}
+// lowest clearance over the net of a flight, in metres (Infinity if it never crosses)
+function netClear(segs){let m=Infinity;for(const sg of segs){const ya=sg.a[1]-NET,yb=sg.b[1]-NET;if(ya*yb>=0)continue;const k=ya/(ya-yb),p=ballistic(sg.a,sg.b,sg.T,sg.T*k);m=Math.min(m,p[2]-netTop(p[0]));}return m;}
+const hd=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+// does the ball pass within r metres of P at a height a racket can reach (0.3 to 2.2 m)?
+function reachable(segs,P,r){const tot=segDur(segs);for(let i=0;i<=160;i++){const p=posOn(segs,tot*i/160);if(p[2]<.3||p[2]>2.2)continue;if(Math.hypot(p[0]-P.x,p[1]-P.y)<r)return true;}return false;}
+// closest the ball comes (sideways, ignoring height) to someone standing at P, while it is low enough to touch
+function closest(segs,P,top=2.6,from=0){const tot=segDur(segs);let best={d:99,u:0,z:0};for(let i=0;i<=160;i++){const u=tot*i/160;if(u<from)continue;const p=posOn(segs,u);if(p[2]>top)continue;const d=Math.hypot(p[0]-P.x,p[1]-P.y);if(d<best.d)best={d,u,z:p[2]};}return best;}
+// would the ball fly through the body of someone standing at any of these spots?
+function throughBody(segs,spots){const tot=segDur(segs);for(let i=0;i<=160;i++){const p=posOn(segs,tot*i/160);if(p[2]<.3||p[2]>1.95)continue;for(const P of spots)if(Math.hypot(p[0]-P.x,p[1]-P.y)<.55)return true;}return false;}
+// after they hit, both opponents get back into position as a pair: they hold the net when attacking, come in behind a good lob, and otherwise stay back
+// where the opponents stand when we hit back, so the coach's advice matches what you see
+function oppHome(s,sh){
+  const L=s.H.x<5,ox=L?2.7:7.3,px=L?7.3:2.7;
+  if(s.mode==='defend'){const y=s.type==='netduel'?NET-(s.offNet?3.4:2.3):NET-3.2;return{o1:{x:ox,y},o2:{x:px,y}};}  // they hold the net: in a net duel either tight to it (lob them) or a step off it (chiquita at their feet)
+  if(sh.kind==='lob'&&s.type!=='pressure')return{o1:{x:ox,y:NET-3.2},o2:{x:px,y:NET-3.2}};                      // a good lob: they come in behind it
+  // otherwise they defend from the back, except after our lob over them: the partner was caught backing off the net and is still stuck in no man's land
+  return{o1:{x:ox,y:NET-7.8},o2:s.type==='lob'?{x:s.O2.x,y:s.O2.y}:{x:px,y:NET-7.8}};
+}
+function oppRecover(home,u){for(const k of ['o1','o2']){const d=dist(PL[k],home[k]);goTo(k,home[k],clamp(d/Math.max(.35,u-.1),1.5,6.5)/TSCALE);}}
+// can an opponent standing at O get a racket on our shot before it bounces? A comfortable volley within about 1 m, or a low ball that would go through their legs
+function oppBlock(segs,O){
+  const sg=segs[0];
+  for(let i=1;i<=80;i++){const u=sg.T*i/80,p=ballistic(sg.a,sg.b,sg.T,u);if(p[1]>NET-.4)continue;
+    for(const k of ['o1','o2']){const d=Math.hypot(p[0]-O[k].x,p[1]-O[k].y);
+      if((p[2]>=.75&&p[2]<=2.2&&d<.95)||(p[2]>=.45&&p[2]<.75&&d<.45))return{k,u,p};}}
+  return null;
+}
+// the opponent volleys a blocked ball straight back at our feet
+function blockBack(blk,us){
+  const tx=clamp((us[0].x+us[1].x)/2,1.5,8.5),A=[tx,NET+3.4,.03];
+  return safeNet([{a:blk.p,b:A,T:Math.max(.45,hd(blk.p,A)/11)},{a:A,b:[tx,NET+5.4,.03],T:.38}]);
+}
+// the coach's shot has to get past the opponents where they will be standing: first give it more height over them, then move the target away from them
+function fitBest(B,Q3,home){
+  if(!B)return B;
+  for(const tk of [1,1.15,1.3,1.45])if(!oppBlock(ourSegs(Q3,B.target,B.move,tk),home))return{...B,tk};
+  for(let k=1;k<=6;k++)for(const sg of [1,-1]){const t={x:clamp(B.target.x+sg*.4*k,.6,9.4),y:B.target.y};if(!oppBlock(ourSegs(Q3,t,B.move),home))return{...B,target:t,tk:1};}
+  return{...B,tk:1};
+}
+// the ball they hit at YOUR spot. It has to do what the coach says happened (over your head, at your feet, out of reach) and never fly through you
+const SPOT_LABEL={lob:'OVER YOUR HEAD!',short:'DIED SHORT!',glass:'JAMMED!',reach:'WINNER!',split:'WINNER!',nml:'WINNER!',feet:'WINNER!'};
+const FAR_WHY={nml:"You were stuck in no man's land, so they had all the space they needed to hit past you.",feet:'You were too far forward to defend a deep ball, and it went past you.'};
+function yourSpotFlight(s,sh,segs,R){
+  const P=s.guess,why=R.why,cy=cover(P,sh,s.mode),V=4.5,REACT=.3;
+  // you react, then run at the ball, but can't get within racket reach before it passes
+  const uq=uAt(segs,cy.Q),dd=dist(P,cy.Q);
+  let run=Math.max(0,Math.min(dd-1.15,V*(uq-REACT))),end=dd>.01?mix(P,cy.Q,run/dd):{...P};
+  // and the chase never ends with the ball inside racket reach
+  while(run>0&&reachable(segs,end,.9)){run=Math.max(0,run-.15);end=mix(P,cy.Q,run/dd);}
+  // caught out of position (no man's land, too far forward, jammed at the glass) and the ball comes your way: it dips at your feet
+  let feet=['nml','feet','glass'].includes(why)&&(cy.d<1.8||reachable(segs,P,.9));
+  if(!feet&&throughBody(segs,[P,mix(P,end,.5),end]))feet=true;
+  if(!feet){
+    const F={segs,end,v:V,react:REACT,label:SPOT_LABEL[why]||'WINNER!',
+      how:FAR_WHY[why]||REASON[why]||`${cap(sh.gap)}: the ball was ${f1(R.d)} m from you, out of reach.`};
+    const cl=closest(segs,end,3.3,REACT);
+    if(cl.d<1.8){F.swingU=Math.max(REACT,cl.u-.12);F.swingKind=cl.z>1.8?'oh':'fh';}
+    return F;
+  }
+  // at your feet: it bounces a stride in front of you, just to one side, and skids on past
+  const q=nearest(sh.pts,P,[NET+.6,19.7])||cy.Q,sd=Math.sign(q.x-P.x)||(P.x<5?1:-1);
+  const B={x:clamp(Math.abs(q.x-P.x)<.65?P.x+sd*.65:q.x,.3,9.7),y:clamp(P.y-.35,NET+.8,19.5)},B3=[B.x,B.y,.03];
+  const H3=segs[0].a,v0=hd(segs[0].a,segs[0].b)/segs[0].T;
+  const out=[{a:H3,b:B3,T:Math.max(.3,hd(H3,B3)/v0)}];
+  let a=B3,first=true;
+  for(let i=q.seg;i<segs.length;i++){const b=segs[i].b;if(b[1]<B.y+.4)continue;if(first&&b[2]<.1)continue;
+    const v=hd(segs[i].a,segs[i].b)/segs[i].T;out.push({a,b,T:Math.max(.2,hd(a,b)/v*(first?1.1:1))});a=b;first=false;}
+  if(out.length===1){const dy=B.y-H3[1],dx=B.x-H3[0],L=Math.hypot(dx,dy)||1;out.push({a:B3,b:[clamp(B.x+dx/L*2.5,.2,9.8),clamp(B.y+dy/L*2.5,.1,19.9),.03],T:.4});}
+  safeNet(out);
+  return{segs:out,end:null,v:V,react:REACT,crouch:.32,swingU:Math.max(REACT,out[0].T-.08),swingKind:'fh',
+    label:why==='glass'?'JAMMED!':'AT YOUR FEET!',
+    how:['nml','feet','glass'].includes(why)?REASON[why]:'The ball dipped at your feet before you could play it.'};
 }
 
 /* ================= HUD and panels ================= */
@@ -832,8 +1172,11 @@ function hud(){
 function bars(which){for(const b of ['barWait','barPlace','barFb','barShot','barDone'])$(b).hidden=b!==which;}
 function notes(on){document.body.classList.toggle('notes',!!on);}
 // instant feedback card on the stage: 'top' after positioning, 'bot' after the shot
-function fb(where,html){const f=$('fb');if(!where){f.hidden=true;return;}$('banner').className='';clearTimeout(bannerT);f.className='fb '+where;f.innerHTML=html+'<button type="button" class="dark x" aria-label="Hide feedback">✕</button>';f.hidden=false;f.scrollTop=0;}
-$('fb').addEventListener('click',e=>{if(e.target.closest('.x'))$('fb').hidden=true;});
+function fb(where,html){const f=$('fb');if(!where){f.hidden=true;return;}$('banner').className='';clearTimeout(bannerT);f.className='fb '+where;f.innerHTML=html+(where==='bot'?'<button type="button" class="dark x" aria-label="Shrink feedback">▼</button>':'<button type="button" class="dark x" aria-label="Hide feedback">✕</button>');f.hidden=false;f.scrollTop=0;}
+// the result card can shrink to its header so the looping replay is easy to watch
+let fbTouched=false;
+function miniFb(on){const f=$('fb');if(f.hidden||!f.classList.contains('bot'))return;f.classList.toggle('mini',on);f.scrollTop=0;const x=f.querySelector('.x');if(x){x.textContent=on?'▲':'▼';x.setAttribute('aria-label',on?'Show feedback':'Shrink feedback');}}
+$('fb').addEventListener('click',e=>{const f=$('fb');if(f.classList.contains('bot')){fbTouched=true;miniFb(!f.classList.contains('mini'));SFX.blip();}else if(e.target.closest('.x'))f.hidden=true;});
 const li=(c,t)=>`<li class="${c==='bad'?'bad':''}">${t}</li>`;
 let bannerT=null;
 function banner(txt,cls,sub,ms=1300){
@@ -845,8 +1188,8 @@ $('tip').addEventListener('click',()=>{$('tip').hidden=true;});
 function situation(how){
   const s=S.scn,T=TYPES[s.type],you=s.hitter===s.role;
   const opp=`their ${s.H.x<5?'right':'left'}-side player (on your ${s.H.x<5?'left':'right'})`;
-  const txt=T.text({W:you?'You':'Your partner',P:you?'Your':"Your partner's",O:opp});
-  $('sTag').textContent=`ROUND ${S.round} · ${SIDE[s.role]} SIDE (${s.role==='L'?'REVÉS':'DRIVE'})`;
+  const txt=T.text({W:you?'You':'Your partner',P:you?'Your':"Your partner's",O:opp},s);
+  $('sTag').textContent=`ROUND ${S.round} · ${SIDE[s.role]} SIDE (${s.role==='L'?'REVES':'DRIVE'})`;
   $('sTitle').textContent=T.title;$('sText').textContent=txt;$('sHow').textContent=how||'';
   $('ssTitle').textContent=`RD ${S.round} · ${T.title.toUpperCase()}`;$('ssText').textContent=txt;
 }
@@ -858,6 +1201,7 @@ let TIMER=null;
 function startTimer(){TIMER=(S.settings.mode==='arcade'&&!(S.tut&&S.round<=2))?{left:CLOCK}:null;$('hTimer').style.visibility=TIMER?'visible':'hidden';$('hTimerBar').style.width='100%';}
 function stopTimer(){TIMER=null;}
 function tickTimer(dt){
+  if(paused)return;
   if(!TIMER||(S.phase!=='place'&&S.phase!=='shot'))return;
   TIMER.left-=dt/speedMul;$('hTimerBar').style.width=`${clamp(TIMER.left/CLOCK,0,1)*100}%`;
   if(TIMER.left<=0){TIMER=null;SFX.bad();if(S.phase==='place')lockPos(true);else lockShot(true);}
@@ -879,9 +1223,9 @@ async function nextRound(){
   S.scn=makeScn(nextType(),role);S.res=null;S.res2=null;S.choice={move:null,aim:null};
   S.phase='intro';setupScene(S.scn);hud();bars('barWait');$('waitText').textContent='GET READY…';
   $('resCard').hidden=true;$('shotWrap').hidden=true;$('tip').hidden=true;fb(null);notes(false);situation('Watch the rally…');
-  if(S.round===1||swapped){SFX.swap();banner(S.round===1?`${SIDE[role]} SIDE`:'SWITCH SIDES!','cyan',`You play the ${SIDEFULL[role]}`,1500);if(!await wait(1600,tok))return;}
-  SFX.blip();banner(`ROUND ${S.round}`,'',TYPES[S.scn.type].title.toUpperCase(),1100);
-  if(!await wait(1100,tok))return;
+  (swapped?SFX.swap:SFX.blip)();
+  banner(`ROUND ${S.round}`,'',`${TYPES[S.scn.type].title.toUpperCase()} · ${S.round===1?'YOU START ON THE':'SWITCH SIDES! NOW'} ${SIDE[role]} (${role==='L'?'REVES':'DRIVE'})`,1500);
+  if(!await wait(1600,tok))return;
   rally(tok);
 }
 async function rally(tok){
@@ -892,7 +1236,7 @@ async function rally(tok){
   release(hk); SFX.hit();
   goTo('o1',oppSpot(s.H),dist(s.o1s,oppSpot(s.H))/(tot*TSCALE*.92)+.01);
   goTo('o2',s.O2,dist(s.o2s,s.O2)/(tot*TSCALE)+.01);
-  PATHS=[{pts:pathOf(segs),c:'rgba(255,230,0,.55)'}];
+  PATHS=[{segs,upto:0,c:'rgba(255,230,0,.55)'}];
   if(!await fly(BALL,segs,tok))return;
   place('o1',oppSpot(s.H));place('o2',s.O2);
   swing('o1',s.high?'oh':'fh',true);PL.o1.tag='!';PL.o1.crouch=s.hz<.5?.3:.06;
@@ -932,45 +1276,50 @@ function showFb1(animate){
 function watchPoint(){if(S.phase!=='fb1')return;fb(null);notes(false);S.phase='point';bars('barWait');$('waitText').textContent='WATCH THE POINT…';SFX.blip();playPoint(++animTok,true);}
 async function playPoint(tok,interactive){
   const s=S.scn,R=S.res.play,role=s.role,pr=other(role),id=s.ideal;
-  const sh=shotsFor(s).find(x=>x.id===R.shot), segs=oppSegs(s,sh);
+  const sh=shotsFor(s).find(x=>x.id===R.shot), segs=oppSegs(s,sh), home=oppHome(s,sh);
   const rk={[role]:'you',[pr]:'partner'};
-  const resetBall=()=>{BALL.p=[s.H.x,s.H.y,s.hz];BALL.trail=[];place('o1',oppSpot(s.H));swing('o1',s.high?'oh':'fh',true);PL.o1.crouch=s.hz<.5?.3:.06;};
+  const resetBall=()=>{BALL.p=[s.H.x,s.H.y,s.hz];BALL.trail=[];place('o1',oppSpot(s.H));place('o2',s.O2);swing('o1',s.high?'oh':'fh',true);PL.o1.crouch=s.hz<.5?.3:.06;};
   resetBall();place('partner',id[pr]);PL.o1.tag='';
   setHow('Watch the point…');
   if(R.exploit){
-    place('you',s.guess);
+    // from your spot: the ball is built for where you actually stood, and drawn only as it flies
+    place('you',s.guess);PL.you.crouch=.06;PL.you.sw=null;PATHS=[];
     banner('FROM YOUR SPOT','cyan','',900);
-    PATHS=[{pts:pathOf(segs),c:'rgba(255,77,109,.7)'}];
     if(!await wait(900,tok))return;
-    const cy=cover(s.guess,sh,s.mode), from={...s.guess}, tgt=cy.Q, dd=dist(from,tgt), mv=clamp(dd-.6,0,Math.min(sh.R*.8,2.2));
-    const to=dd?mix(from,tgt,mv/dd):from;
-    release('o1');SFX.hit();
-    goTo('you',to,Math.max(2,mv/(segDur(segs)*TSCALE*.6)));
-    if(!await fly(BALL,segs,tok))return;
-    SFX.bad();banner('WINNER!','bad',`They went ${sh.name}`,1500);
-    setHow(`From your spot: ${REASON[R.why]||cap(sh.gap)+`: the ball was ${f1(R.d)} m from you, out of reach.`}`);
+    const F=yourSpotFlight(s,sh,segs,R);
+    PATHS=[{segs:F.segs,upto:0,c:'rgba(255,77,109,.75)'}];
+    release('o1');fx().hit();oppRecover(home,segDur(F.segs));
+    let moved=false,swung=false;
+    if(!await fly(BALL,F.segs,tok,null,(t,u)=>{
+      if(!moved&&u>=F.react){moved=true;if(F.end)goTo('you',F.end,F.v/TSCALE);if(F.crouch)PL.you.crouch=F.crouch;}
+      if(!swung&&F.swingU!=null&&u>=F.swingU){swung=true;PL.you.sw={kind:F.swingKind,t:.3,hold:false,dur:.42};}
+    }))return;
+    fx().bad();banner(F.label,'bad',`They went ${sh.name}`,1500);
+    setHow('From your spot: '+F.how);
     if(!await wait(2000,tok))return;
-    banner('FROM THE BEST SPOT','good','',1000);
-    resetBall();goTo('you',id[role],9);
+    banner('FROM THE BEST SPOT','good','Same shot from them',1100);
+    resetBall();PL.you.crouch=.06;PL.you.sw=null;PATHS=[];goTo('you',id[role],9);
     if(!await until(()=>!PL.you.tgt,tok))return;
   } else {
     banner('YOUR SPOT HOLDS!','good','',1000);
     goTo('you',id[role],6);
     if(!await until(()=>!PL.you.tgt,tok))return;
   }
-  // the same shot, with your team in the best spots
+  // the same shot, with your team in the best spots: the right player gets there in time
   const cv_=R.coverer, who=rk[cv_], C=cover(id[cv_],sh,s.mode), uHit=uAt(segs,C.Q), hq=posOn(segs,uHit)[2], oh=hq>1.75;
-  PATHS=[{pts:pathOf(segs,uHit),c:'rgba(198,255,0,.7)'}];
+  PATHS=[{segs,upto:0,c:'rgba(198,255,0,.75)'}];
   if(!await wait(700,tok))return;
-  release('o1');SFX.hit();
+  release('o1');fx().hit();oppRecover(home,uHit);
   const spot=ourSpot(C.Q,oh), mvd=dist(PL[who],spot);
   goTo(who,spot,Math.max(2,mvd/(uHit*TSCALE*.85)));
   PL[who].crouch=hq<.6?.32:.06;
   let swung=false;
   if(!await fly(BALL,segs,tok,uHit,t=>{if(!swung&&t>.82){swung=true;swing(who,oh?'oh':'fh',true);}}))return;
   place(who,spot);if(!swung)swing(who,oh?'oh':'fh',true);
+  const Q3=[C.Q.x,C.Q.y,hq];
   S.res.hit={Q:{x:C.Q.x,y:C.Q.y},hq,kind:sh.kind,who:cv_,oh};
-  S.res.best=bestShot(s,sh.kind,C.Q);
+  S.res.home=home;
+  S.res.best=fitBest(bestShot(s,sh,C.Q,hq,cv_),Q3,home);
   if(interactive) toShot(); else return true;
 }
 function toShot(){
@@ -983,39 +1332,57 @@ function toShot(){
   startTimer();
 }
 function renderMoves(){
-  $('moves').innerHTML=MOVES.map((m,i)=>`<button type="button" data-m="${m.id}" aria-pressed="${S.choice.move===m.id}" title="Key ${i+1}">${m.n}</button>`).join('');
+  $('moves').innerHTML=MOVES.map((m,i)=>`<button type="button" data-m="${m.id}" aria-pressed="${S.choice.move===m.id}" title="${m.n} (key ${i+1})">${m.b||m.n}</button>`).join('');
 }
 function updateHit(){
   const c=S.choice,b=$('bHit');b.disabled=!(c.move&&c.aim);
   b.textContent=!c.move?'Pick a shot':!c.aim?'Tap to aim':'Hit it ▶';
-  MARK.aim=c.aim;MARK.aimLabel=c.move?MN[c.move].toUpperCase():'AIM';
+  MARK.aim=c.aim;MARK.aimLabel=c.move?UP(c.move):'AIM';
 }
 async function lockShot(timeout){
   if(S.phase!=='shot')return;
   const s=S.scn,tok=++animTok,H=S.res.hit,B=S.res.best,c=S.choice;stopTimer();gesture=null;
   const movePts=!c.move?0:c.move===B.move?50:(B.alt[c.move]||0);
-  const aim=c.aim||{x:5,y:NET-5}, ad=dist(aim,B.target), ap=c.aim?aimPts(ad):0;
+  const aim=c.aim||{x:5,y:NET-5}, ad=dist(aim,B.target);
+  // a shot hit straight at an opponent gets volleyed back, so it can't score well for aim
+  const tk=c.move===B.move?B.tk:1, blk=c.move&&c.aim?oppBlock(ourSegs([H.Q.x,H.Q.y,H.hq],aim,c.move,tk),S.res.home):null;
+  const ap=c.aim?(blk?Math.min(10,aimPts(ad)):aimPts(ad)):0;
   const combo=S.combo>1?Math.min(80,20*(S.combo-1)):0;
-  S.res2={move:c.move,aim:c.aim,movePts,ad,ap,combo,verdict:moveVerdict(s,H.kind,H.hq,c.move,B)};
+  S.res2={move:c.move,aim:c.aim,movePts,ad,ap,combo,tk,blk,back:blk?blockBack(blk,[PL.you,PL.partner]):null,verdict:moveVerdict(s,H.kind,H.hq,c.move,B)};
   const total=S.res.p+movePts+ap+combo;
   S.res.total=total;S.score+=total;
   S.hist.push({type:s.type,role:s.role,pos:S.res.p,d:S.res.d,move:movePts===50,ap,ad,total});
   hud();S.phase='shotplay';bars('barWait');$('waitText').textContent='YOUR SHOT…';
-  const who=H.who===s.role?'you':'partner', Q3=[H.Q.x,H.Q.y,H.hq];
-  // your shot
-  if(c.move){
-    const sg=ourSegs(Q3,aim,c.move);PATHS=[{pts:pathOf(sg),c:'rgba(255,138,0,.8)'}];
-    release(who);SFX.hit();
-    if(!await fly(BALL,sg,tok))return;
-  }
-  // the best shot
-  MARK.bestAim=B.target;MARK.bestAimLabel='BEST: '+MN[B.move].toUpperCase();
-  const sb=ourSegs(Q3,B.target,B.move);PATHS.push({pts:pathOf(sb),c:'rgba(0,240,255,.85)'});
   const shotPts=movePts+ap;
+  if(!await yourShot(tok,true))return;
   if(shotPts>=70)SFX.good();else if(shotPts>=35)SFX.ok();else SFX.bad();
-  banner(`+${shotPts}`,shotPts>=70?'good':shotPts>=35?'':'bad',`${c.move===B.move?MN[B.move].toUpperCase()+'!':'BEST: '+MN[B.move].toUpperCase()}`,1200);
-  if(!await fly(GHOST,sb,tok))return;
+  banner(`+${shotPts}`,shotPts>=70?'good':shotPts>=35?'':'bad',`${c.move===B.move?UP(B.move)+'!':'BEST: '+UP(B.move)}`,1200);
+  if(!await bestFly(tok))return;
   showDone();
+}
+// your shot as you called it. If it flies within reach of an opponent before it bounces, they volley it straight back
+async function yourShot(tok,live){
+  const s=S.scn,H=S.res.hit,R2=S.res2,Q3=[H.Q.x,H.Q.y,H.hq],who=H.who===s.role?'you':'partner';
+  if(!R2||!R2.move||!R2.aim)return true;
+  const sg=ourSegs(Q3,R2.aim,R2.move,R2.tk),blk=R2.blk;
+  PATHS=[{segs:sg,upto:0,c:'rgba(255,138,0,.85)'}];MARK.aim=R2.aim;MARK.aimLabel=UP(R2.move);
+  release(who);if(live)SFX.hit();
+  if(!blk)return fly(BALL,sg,tok);
+  const st=blk.p[2]>1.75?{x:clamp(blk.p[0]+.21,.2,9.8),y:blk.p[1]-.2}:{x:clamp(blk.p[0]+.9,.2,9.8),y:blk.p[1]-.55};
+  goTo(blk.k,st,clamp(dist(PL[blk.k],st)/Math.max(.25,blk.u),1,6)/TSCALE);
+  let sw=false;
+  if(!await fly(BALL,sg,tok,blk.u,(t,u)=>{if(!sw&&u>=blk.u-.2){sw=true;PL[blk.k].sw={kind:blk.p[2]>1.75?'oh':'fh',t:.25,hold:false,dur:.42};}}))return false;
+  if(live)SFX.hit();
+  banner('THEY GOT IT!','bad','Straight at them: they volleyed it back',1400);
+  PATHS.push({segs:R2.back,upto:0,c:'rgba(255,77,109,.75)'});
+  return fly(BALL,R2.back,tok);
+}
+// the coach's best shot, flown as the cyan ghost ball
+async function bestFly(tok){
+  const H=S.res.hit,B=S.res.best;if(!B)return true;
+  MARK.bestAim=B.target;MARK.bestAimLabel='BEST: '+UP(B.move);
+  const sb=ourSegs([H.Q.x,H.Q.y,H.hq],B.target,B.move,B.tk);PATHS.push({segs:sb,upto:0,c:'rgba(0,240,255,.85)'});
+  return fly(GHOST,sb,tok);
 }
 function showPosNotes(){
   const s=S.scn,R=S.res;
@@ -1025,34 +1392,51 @@ function showPosNotes(){
   $('rWhy').innerHTML=whyList(s).map(t=>`<li>${t}</li>`).join('');
 }
 function showDone(){
-  const s=S.scn,R=S.res,R2=S.res2;S.phase='done';bars('barDone');stopTimer();
+  const s=S.scn,R=S.res,R2=S.res2;S.phase='done';bars('barDone');stopTimer();setSpeed(1);slowMo(false);fbTouched=false;
   $('bNext').textContent=S.round>=S.settings.rounds?'Results ▶':'Next round ▶';
-  MARK.zones=true;MARK.best=s.ideal[s.role];MARK.guess={...s.guess};
-  if(R.best){MARK.bestAim=R.best.target;MARK.bestAimLabel='BEST: '+MN[R.best.move].toUpperCase();}
-  if(R2&&R2.aim){MARK.aim=R2.aim;MARK.aimLabel=R2.move?MN[R2.move].toUpperCase():'AIM';}
+  doneMarks();
   showPosNotes();$('shotWrap').hidden=!R2;
   if(R2){
     $('rShot').textContent=`${R2.movePts+R2.ap}`;
-    $('rShotNotes').innerHTML=[[R2.movePts===50?'good':'bad',`Shot: ${R2.verdict} (+${R2.movePts})`],[R2.ap>=35?'good':'bad',R2.aim?`Aim: ${f1(R2.ad)} m from the best target (+${R2.ap}).`:'Aim: no target picked (+0).']].map(([c,t])=>li(c,t)).join('');
+    const BLK='It flew straight at an opponent, who volleyed it back. Aim into the space away from them.';
+    $('rShotNotes').innerHTML=[[R2.movePts===50?'good':'bad',`Shot: ${R2.verdict} (+${R2.movePts})`],[R2.ap>=35?'good':'bad',R2.aim?`Aim: ${f1(R2.ad)} m from the best target (+${R2.ap}).`:'Aim: no target picked (+0).'],...(R2.blk?[['bad',BLK]]:[])].map(([c,t])=>li(c,t)).join('');
     $('rBonus').textContent=`${R2.combo}`;$('rTotal').textContent=`${R.total||R.p}`;
     $('rWhy2').innerHTML=R.best?`<li>${R.best.why}</li>`:'';
     const sp=R2.movePts+R2.ap,B=R.best,ok=R2.movePts===50;
-    fb('bot',`<div class="fbh ${sp>=70?'good':sp>=35?'':'bad'}"><b>+${sp}</b><span>${ok?MN[B.move].toUpperCase()+': RIGHT SHOT':'BEST SHOT: '+MN[B.move].toUpperCase()}</span></div><ul>${li(ok?'good':'bad',R2.verdict)}${li(R2.ap>=35?'good':'bad',R2.aim?`Aim: ${f1(R2.ad)} m from the best target (green ring).`:'Aim: none picked.')}</ul><p class="key">COACH: ${B.why}</p><p class="tot">ROUND +${R.total} ${R2.combo?`(COMBO +${R2.combo}) `:''}· POSITION ${R.p} · SHOT ${sp}</p>`);
+    fb('bot',`<div class="fbh ${sp>=70?'good':sp>=35?'':'bad'}"><b>+${sp}</b><span>${ok?UP(B.move)+': RIGHT SHOT':'BEST SHOT: '+UP(B.move)}</span><i class="more">TAP: DETAILS</i></div><ul>${li(ok?'good':'bad',R2.verdict)}${li(R2.ap>=35?'good':'bad',R2.aim?`Aim: ${f1(R2.ad)} m from the best target (green ring).`:'Aim: none picked.')}${R2.blk?li('bad',BLK):''}</ul><p class="key">COACH: ${B.why}</p><p class="tot">ROUND +${R.total} ${R2.combo?`(COMBO +${R2.combo}) `:''}· POSITION ${R.p} · SHOT ${sp}</p>`);
   }
-  setHow('Read the feedback, then press NEXT.');
-  tip('COACH NOTES','The card shows how your shot went. The cyan ball and green ring show the best shot. Full notes are in NOTES. Press NEXT when ready.');
+  setHow(DONE_HOW);
+  tip('COACH NOTES','The point now replays on a loop. Tap the card to shrink it and watch, or press SLOW-MO. The cyan ball and green ring show the best shot. Press NEXT when ready.');
+  loopDone(++animTok);
 }
-async function replay(){
-  if(S.phase!=='done')return;
-  const tok=++animTok,s=S.scn;S.phase='replay';bars('barWait');$('waitText').textContent='REPLAY…';fb(null);notes(false);
+const DONE_HOW='The point replays on a loop so you can watch the players. Tap the card to shrink it, then press NEXT when ready.';
+function doneMarks(){
+  const s=S.scn,R=S.res,R2=S.res2;
   MARK={zones:true,best:s.ideal[s.role],guess:{...s.guess}};
-  place('partner',s.ideal[other(s.role)]);place('you',s.guess);
-  if(!await playPoint(tok,false))return;
-  const H=S.res.hit,B=S.res.best,R2=S.res2,Q3=[H.Q.x,H.Q.y,H.hq],who=H.who===s.role?'you':'partner';
-  if(R2&&R2.move&&R2.aim){const sg=ourSegs(Q3,R2.aim,R2.move);PATHS=[{pts:pathOf(sg),c:'rgba(255,138,0,.8)'}];MARK.aim=R2.aim;MARK.aimLabel=MN[R2.move].toUpperCase();release(who);SFX.hit();if(!await fly(BALL,sg,tok))return;}
-  MARK.bestAim=B.target;const sb=ourSegs(Q3,B.target,B.move);PATHS.push({pts:pathOf(sb),c:'rgba(0,240,255,.85)'});
-  if(!await fly(GHOST,sb,tok))return;
-  showDone();
+  if(R.best){MARK.bestAim=R.best.target;MARK.bestAimLabel='BEST: '+UP(R.best.move);}
+  if(R2&&R2.aim){MARK.aim=R2.aim;MARK.aimLabel=R2.move?UP(R2.move):'AIM';}
+}
+function slowMo(on){if(on===undefined)on=$('bSlow').getAttribute('aria-pressed')!=='true';$('bSlow').setAttribute('aria-pressed',on);$('bSlow').textContent=on?'Normal':'Slow-mo';if(S.phase==='done')setSpeed(on?.4:1);}
+// while NEXT is showing, the whole point plays again and again: the point from your spot, the best spot, your shot and the best shot
+async function loopDone(tok){
+  const s=S.scn,keep={hit:S.res.hit,best:S.res.best,home:S.res.home},R2=S.res2;
+  if(!await wait(1400,tok))return;
+  for(let pass=1;tok===animTok&&S.phase==='done';pass++){
+    if(pass===2&&!fbTouched)miniFb(true);
+    for(const k in PL){PL[k].sw=null;PL[k].crouch=.06;}
+    BALL.p=null;BALL.trail=[];GHOST.p=null;GHOST.trail=[];PATHS=[];
+    MARK={zones:true,best:s.ideal[s.role],guess:{...s.guess}};
+    place('partner',s.ideal[other(s.role)]);place('you',s.guess);
+    banner('REPLAY','cyan','',800);
+    if(!await wait(900,tok))return;
+    const ok=await playPoint(tok,false);
+    if(!ok||tok!==animTok)return;
+    S.res.hit=keep.hit;S.res.best=keep.best;S.res.home=keep.home;
+    if(R2&&R2.move&&R2.aim){banner('YOUR SHOT','',UP(R2.move),900);if(!await yourShot(tok,false))return;}
+    if(keep.best){banner('BEST SHOT','good',UP(keep.best.move),900);if(!await bestFly(tok))return;}
+    doneMarks();setHow(DONE_HOW);
+    if(!await wait(2200,tok))return;
+  }
 }
 
 /* ================= game start / end ================= */
@@ -1096,12 +1480,238 @@ $('iniForm').addEventListener('submit',e=>{e.preventDefault();const n=($('ini').
 const TUT=[
   ['THE GOAL','<p>Padel is won as a pair. Each round you watch a short rally. When the opponent is about to hit, the game freezes.</p><p>Move YOU to where you should be standing at that moment. Think of you and your partner as tied together by a rope: you move as a pair.</p>'],
   ['MOVE YOUR PLAYER','<p>Drag the glowing orange player, or tap the court. Arrow keys work too.</p><p>Drag anywhere off the court to turn it, and pinch or scroll to zoom. <b>TV</b>/<b>SKY</b> switches camera and <b>RESET</b> puts the view back. Press <b>LOCK IN</b> when you are happy.</p>'],
-  ['CALL THE SHOT','<p>You get instant feedback: your score, what to fix, and the best spot. Then watch the point: if you left a gap, they hit through it!</p><p>When the ball reaches you, pick your shot (LOB, VOLLEY, BANDEJA, SMASH, CHIQUITA or DRIVE) and tap their court where you would aim. Then <b>HIT IT</b>.</p>'],
-  ['SCORING','<p>Up to 100 for your position, 50 for the right shot and 50 for your aim. Great positions in a row build a COMBO bonus.</p><p>You swap between the left and right sides during the game. The coach will help you through the first two rounds, with no clock.</p>'],
+  ['CALL THE SHOT','<p>You get instant feedback: your score, what to fix, and the best spot. Then watch the point: if you left a gap, they hit through it!</p><p>When the ball reaches you, pick your shot (LOB, CHIQUITA, DRIVE, VOLLEY, DROP SHOT, BANDEJA, VÍBORA, SMASH or BAJADA) and tap their court where you would aim. Then <b>HIT IT</b>. LEARN on the title screen explains every shot.</p>'],
+  ['SCORING','<p>Up to 100 for your position, 50 for the right shot and 50 for your aim. Great positions in a row build a COMBO bonus.</p><p>You swap between the left and right sides every round. The coach will help you through the first two rounds, with no clock.</p>'],
 ];
 let tutI=0;
 function showTut(i){tutI=clamp(i,0,TUT.length-1);$('tPip').textContent=`${tutI+1} / ${TUT.length}`;$('tH').textContent=TUT[tutI][0];$('tBody').innerHTML=TUT[tutI][1];
   $('tBack').disabled=tutI===0;$('tNext').textContent=tutI===TUT.length-1?"Let's play ▶":'Next ▶';}
+
+/* ================= learn: positions and hits, each with a looping 3D rally ================= */
+// Demo steps: h hits the ball (oh = overhead) through 'via' points [x,y,z,seconds] to 'to' (a player, who plays it next,
+// or a point). mv moves players during the step, cr crouches them, x marks a red cross where YOU stand.
+const LEARN={
+  pos:[
+    {t:'Move as a pair',
+      what:'You and your partner move together: level with each other and about 3.5–4.5 m apart, as if tied by a rope.',
+      when:'All the time. If one of you goes up to the net, both go. If one drops back, both drop back.',
+      tip:'One up and one back leaves a diagonal hole between you, and good opponents aim straight for it.',
+      d:{us:[[2.75,12.8],[7.25,12.8]],op:[[1.6,1.8],[7.4,2.4]],rope:1,steps:[
+        {cap:'BALL ON YOUR LEFT: SLIDE LEFT TOGETHER',h:'o1',to:'you',T:.95,mv:{you:[2.1,12.7],partner:[5.9,12.7]}},
+        {cap:'VOLLEY DEEP',h:'you',via:[[7.9,3.0,.03,.85]],to:'o2',T:.45,mv:{o2:[8.6,1.7]}},
+        {cap:'BALL ON YOUR RIGHT: SLIDE RIGHT TOGETHER',h:'o2',to:'partner',T:.95,mv:{you:[4.1,12.7],partner:[7.9,12.7]}},
+        {cap:'STAY LEVEL, LIKE A ROPE BETWEEN YOU',h:'partner',via:[[2.0,3.0,.03,.85]],to:'o1',T:.45,mv:{o1:[1.6,1.8]}}]}},
+    {t:'Attack at the net',
+      what:'Both of you 2–3 m from the net, each in the middle of your half and tucked in a little.',
+      when:'After a good lob or a deep ball pushes the opponents back. Most points are won from here, so take the net whenever you can.',
+      tip:'Close enough to volley, far enough back to reach a lob.',
+      d:{us:[[2.75,12.8],[7.25,12.8]],op:[[2.5,2.2],[7.5,2.2]],zones:1,steps:[
+        {cap:'THEY DRIVE FROM THE BACK',h:'o1',to:'you',T:.95},
+        {cap:'YOU VOLLEY DEEP FROM THE NET',h:'you',via:[[5.6,2.6,.03,.85]],to:'o2',T:.4,mv:{o2:[7.0,1.6]}},
+        {cap:'THEY DRIVE AGAIN',h:'o2',to:'partner',T:.95},
+        {cap:'2-3 M OFF THE NET: VOLLEY RANGE',h:'partner',via:[[3.4,2.4,.03,.85]],to:'o1',T:.4,mv:{o1:[3.8,1.7]}}]}},
+    {t:'Close in on a weak ball',
+      what:'Step in to about 2 m from the net.',
+      when:'The opponent is stretched in a corner or digging the ball out low, so the reply will be soft.',
+      tip:"Don't touch the net: even a weak lob gets over you.",
+      d:{us:[[2.75,13.1],[7.25,13.1]],op:[[1.9,1.2],[7.4,2.6]],zones:1,steps:[
+        {cap:'THEY ARE STRETCHED IN THE CORNER',h:'o1',cr:{o1:.32},to:'you',T:1.35,mv:{you:[2.05,12.0],partner:[5.85,12.0]}},
+        {cap:'CLOSE IN TO 2 M AND PUT IT AWAY',h:'you',via:[[7.2,5.6,.03,.42]],to:[8.8,2.6,.7],T:.4}]}},
+    {t:'Stay back to cover the lob',
+      what:'Sit about 3 m off the net.',
+      when:'The opponent is balanced with time on the ball, so they could drive it hard or lob.',
+      tip:'The extra metre gives you time against a drive, and you are one step from an overhead.',
+      d:{us:[[2.75,13],[7.25,13]],op:[[5.6,2.0],[2.5,2.4]],zones:1,steps:[
+        {cap:'THEY HAVE TIME: SIT 3 M OFF THE NET',h:'o1',to:'you',toOh:1,T:1.75,mv:{you:[2.9,15.0],partner:[7.25,13.6]}},
+        {cap:'ONE STEP BACK TO AN OVERHEAD',h:'you',oh:1,via:[[8.0,2.0,.03,.95]],to:[8.4,.3,.7],T:.3,mv:{you:[2.75,13],partner:[7.25,13]}}]}},
+    {t:'Defend from the back',
+      what:'About 2 m in front of the back glass, a step behind the service line.',
+      when:'The opponents hold the net.',
+      tip:'Let deep balls come off the glass, then lob or play a chiquita to win back the net.',
+      d:{us:[[2.6,18],[7.4,18]],op:[[2.6,7.2],[7.4,7.2]],zones:1,steps:[
+        {cap:'THEY OWN THE NET: DEFEND 2 M OFF THE GLASS',h:'o1',via:[[3.0,15.4,.03,.6],[3.4,19.95,1.1,.4]],to:'you',T:.45},
+        {cap:'LET IT COME OFF THE GLASS, THEN LOB',h:'you',via:[[7.4,1.9,.03,2.0]],to:[7.6,.4,1.0],T:.35,mv:{you:[2.75,12.9],partner:[7.25,12.9],o1:[2.6,3.2],o2:[7.6,2.4]}}]}},
+    {t:'Deep defence against an overhead',
+      what:'About 1.5 m from the back glass.',
+      when:'Your lob was short and they are about to hit a bandeja, víbora or smash.',
+      tip:'Give the ball room to come off the glass. Never get jammed against it.',
+      d:{us:[[2.9,16.2],[7.2,16.2]],op:[[5.7,4.6],[2.6,7.2]],zones:1,steps:[
+        {cap:'SHORT LOB: GET BACK, 1.5 M OFF THE GLASS',h:'o1',oh:1,via:[[4.8,17.1,.03,.75],[4.6,19.95,.9,.35]],to:'you',T:.5,mv:{you:[3.7,18.6],partner:[7.4,18.5]}},
+        {cap:'ROOM TO PLAY THE REBOUND',h:'you',via:[[6.8,1.9,.03,2.0]],to:[7.0,.4,1.0],T:.35}]}},
+    {t:'Step up to the service line',
+      what:'Move up together to around the service line.',
+      when:'Your chiquita makes the net players volley up from below the net.',
+      tip:'Be ready to pounce on the soft reply and take the net.',
+      d:{us:[[2.6,18.2],[7.4,18.2]],op:[[3.4,6.2],[7.4,7.2]],zones:1,steps:[
+        {cap:'YOUR CHIQUITA DIPS AT THEIR FEET',h:'you',via:[[3.0,8.6,.03,1.0]],to:'o1',T:.3,cr:{o1:.32},mv:{you:[2.6,17.0],partner:[7.4,17.0]}},
+        {cap:'THEY VOLLEY UP: STEP UP TOGETHER',h:'o1',to:'you',T:1.25,mv:{you:[2.6,16.3],partner:[7.4,16.3]}},
+        {cap:'POUNCE, THEN TAKE THE NET',h:'you',via:[[5.0,6.8,.03,.5]],to:[5.2,4.4,.5],T:.3,mv:{you:[2.75,13.4],partner:[7.25,13.4]}}]}},
+    {t:"Avoid no man's land",
+      what:"The middle of your half, roughly 4.5–7 m from the net.",
+      when:'Never stop here. Pass through it quickly when you move up or back.',
+      tip:'Balls land at your feet: too low to volley and too early to let them bounce.',
+      d:{us:[[2.6,15.5],[7.4,15.5]],op:[[2.6,2.4],[7.4,2.4]],zones:1,steps:[
+        {cap:"STOPPED IN NO MAN'S LAND...",h:'o1',via:[[3.3,15.2,.03,1.0]],to:[3.7,17.8,.25],T:.3,x:1,cr:{you:.3}},
+        {cap:'...THE BALL LANDS AT YOUR FEET. KEEP MOVING!',T:1.3,mv:{you:[2.75,12.8],partner:[7.25,12.8]}}]}},
+    {t:'Slide towards the ball',
+      what:'The whole team shifts to the side the ball is on.',
+      when:'Whenever the opponent hits from one side of the court.',
+      tip:'The player on the ball side guards the line. The other closes the middle, where most winners go. Give away the wide cross-court ball.',
+      d:{us:[[2.05,12.75],[5.85,12.75]],op:[[1.6,1.5],[7.4,2.6]],rope:1,steps:[
+        {cap:'BALL LEFT: YOU GUARD THE LINE, PARTNER THE MIDDLE',h:'o1',to:'you',T:.95},
+        {cap:'THE BALL GOES RIGHT: SLIDE RIGHT',h:'you',via:[[8.3,2.6,.03,.85]],to:'o2',T:.45,mv:{o2:[9.0,1.6],you:[4.15,12.75],partner:[7.95,12.75]}},
+        {cap:'BALL RIGHT: PARTNER GUARDS THE LINE, YOU THE MIDDLE',h:'o2',to:'you',T:.95},
+        {cap:'THE BALL GOES LEFT: SLIDE LEFT',h:'you',via:[[1.8,2.6,.03,.85]],to:'o1',T:.45,mv:{o1:[1.6,1.5],you:[2.05,12.75],partner:[5.85,12.75]}}]}},
+    {t:'Serving',
+      what:'The server stands behind the service line. The server’s partner waits at the net, 2–3 m from it, in the middle of their half.',
+      when:'Every point your team serves. Serve diagonally, from below waist height, then move in to join your partner at the net.',
+      tip:'Serving well means getting to the net with your partner in time for the next ball.',
+      d:{us:[[7.3,17.4],[2.7,12.7]],op:[[2.8,1.5],[7.4,3.4]],steps:[
+        {cap:'SERVE DIAGONALLY FROM BEHIND THE SERVICE LINE',h:'you',z:.8,via:[[3.4,4.7,.03,1.0]],to:'o1',T:.5,mv:{you:[7.25,13.0]}},
+        {cap:'THEN MOVE IN TO JOIN YOUR PARTNER AT THE NET',h:'o1',to:'you',T:1.0},
+        {cap:'VOLLEY DEEP',h:'you',via:[[3.0,2.6,.03,.85]],to:[2.9,.4,.7],T:.3}]}},
+    {t:'Returning',
+      what:'The receiver stands 1–2 m in front of the back glass. The receiver’s partner waits near the service line on their side.',
+      when:'Every point the opponents serve.',
+      tip:'Return low at the server’s feet or lob the net player, then move up together if you can.',
+      d:{us:[[7.4,18.5],[2.6,17.1]],op:[[2.6,2.6],[7.4,7.3]],steps:[
+        {cap:'RECEIVER NEAR THE GLASS, PARTNER NEAR THE SERVICE LINE',h:'o1',z:.8,via:[[7.0,15.6,.03,1.0]],to:'you',T:.5,mv:{o1:[3.4,6.0]}},
+        {cap:'RETURN LOW AT THE SERVER AS THEY RUN IN',h:'you',via:[[3.0,7.9,.03,.85]],to:[2.6,6.6,.35],T:.25}]}},
+  ],
+  hits:[
+    {t:'Lob (globo)',
+      what:'A high, deep ball over the net players.',
+      when:'Both opponents are at the net and you are at the back, especially under pressure, from off the glass, or when they are tight to the net.',
+      tip:'Aim cross-court, the longest distance, landing in the last 2 m before their back glass. Then move up together and take the net.',
+      d:{us:[[2.6,18],[7.4,18]],op:[[2.6,7.2],[7.4,7.2]],ring:[7.4,1.9],steps:[
+        {cap:'THEY VOLLEY DEEP',h:'o1',via:[[3.0,15.2,.03,.62]],to:'you',T:.5},
+        {cap:'LOB: HIGH, CROSS-COURT, INTO THE LAST 2 M',h:'you',via:[[7.4,1.9,.03,2.0]],to:[7.6,.5,.9],T:.35,mv:{you:[2.75,13.0],partner:[7.25,13.0],o1:[2.6,3.6],o2:[7.4,2.6]}}]}},
+    {t:'Chiquita',
+      what:'A soft, slow ball that dips at the net players’ feet.',
+      when:'The opponents are at the net but standing a little way off it, and the ball is low.',
+      tip:'Aim just over the net, at their feet or between them. They have to volley up, so step forward.',
+      d:{us:[[2.6,17.6],[7.4,17.6]],op:[[2.9,6.7],[7.4,6.8]],ring:[4.6,7.8],steps:[
+        {cap:'THEY STAND A LITTLE OFF THE NET',h:'o1',via:[[3.0,15.0,.03,.62]],to:'you',T:.5},
+        {cap:'CHIQUITA: SOFT, DIPPING AT THEIR FEET',h:'you',via:[[4.6,7.8,.03,1.05]],to:'o1',T:.3,cr:{o1:.32},mv:{o1:[5.2,6.9]}},
+        {cap:'THEY HAVE TO VOLLEY UP: STEP FORWARD',h:'o1',to:[3.8,15.2,1.4],T:1.2,mv:{you:[2.6,16.4],partner:[7.4,16.4]}}]}},
+    {t:'Drive',
+      what:'A firm groundstroke after the bounce, hit low over the net.',
+      when:'The ball floats up to you at a comfortable height, often after the opponents have had to volley up.',
+      tip:'Low and hard through the middle or at their feet, then follow it in to the net.',
+      d:{us:[[2.8,16.6],[7.4,16.6]],op:[[2.6,7.0],[7.4,7.2]],ring:[5.0,7.4],steps:[
+        {cap:'THEIR VOLLEY FLOATS UP',h:'o1',cr:{o1:.3},to:'you',T:1.2},
+        {cap:'DRIVE: LOW AND HARD THROUGH THE MIDDLE',h:'you',via:[[5.0,7.4,.03,.5]],to:[5.2,5.6,.5],T:.25,mv:{you:[2.75,13.4],partner:[7.25,13.4]}}]}},
+    {t:'Volley',
+      what:'Hitting the ball before it bounces, with a short punch and no backswing.',
+      when:'You are at the net and the ball comes between knee and shoulder height.',
+      tip:"Deep through the middle to keep them back, or at the feet of a player stuck in no man's land.",
+      d:{us:[[2.75,12.6],[7.25,12.6]],op:[[2.5,1.9],[7.5,1.9]],ring:[5,2.3],steps:[
+        {cap:'THEY DRIVE AT YOU',h:'o1',to:'you',T:.95},
+        {cap:'VOLLEY: SHORT PUNCH, DEEP THROUGH THE MIDDLE',h:'you',via:[[5,2.3,.03,.9]],to:[5.1,.4,.8],T:.3}]}},
+    {t:'Drop shot (dejada)',
+      what:'A soft, cushioned volley that dies just over the net.',
+      when:'Both opponents are pinned deep at their back glass and you have an easy ball at the net.',
+      tip:'As short and low as you can, away from both of them.',
+      d:{us:[[2.75,12.3],[7.25,12.3]],op:[[2.5,.9],[7.5,.9]],ring:[6.8,8.6],steps:[
+        {cap:'BOTH OPPONENTS PINNED AT THEIR BACK GLASS',h:'o1',cr:{o1:.3},to:'you',T:1.15},
+        {cap:'DROP SHOT: SOFT, JUST OVER THE NET',h:'you',via:[[6.8,8.6,.03,.85]],to:[6.9,7.6,.2],T:.45,mv:{o2:[7.3,4.8]}}]}},
+    {t:'Bandeja',
+      what:'A controlled, sliced overhead that lets you keep the net.',
+      when:'A good lob you can reach but cannot smash for a winner.',
+      tip:'Deep into the back corner, cross-court, with slice so it stays low off the glass. Control, not power.',
+      d:{us:[[2.75,12.8],[7.25,12.8]],op:[[2.5,2.0],[7.5,2.0]],ring:[8.0,1.8],steps:[
+        {cap:'A GOOD LOB OVER YOU',h:'o1',to:'you',toOh:1,T:1.8,mv:{you:[2.9,14.6]}},
+        {cap:'BANDEJA: SLICED, DEEP CROSS-COURT, KEEP THE NET',h:'you',oh:1,via:[[8.0,1.8,.03,1.0]],to:[8.4,.15,.6],T:.3,mv:{you:[2.75,12.8]}}]}},
+    {t:'Víbora',
+      what:'A more aggressive sliced overhead with sidespin, usually on the forehand side.',
+      when:'A lob on your forehand side that is not too high, and you want more pressure than a bandeja.',
+      tip:'Into the side glass near the back corner, so it comes off low and fast.',
+      d:{us:[[7.25,12.8],[2.75,12.8]],op:[[2.5,2.0],[7.5,2.0]],ring:[.9,3.4],steps:[
+        {cap:'A LOWER LOB ON YOUR FOREHAND SIDE',h:'o2',to:'you',toOh:1,T:1.5,mv:{you:[7.4,14.2]}},
+        {cap:'VIBORA: SLICE AND SIDESPIN INTO THE SIDE GLASS',h:'you',oh:1,via:[[.9,3.4,.03,.8],[.05,2.4,.5,.15]],to:[1.6,1.4,.3],T:.3,mv:{you:[7.25,12.8]}}]}},
+    {t:'Smash (remate)',
+      what:'A full-power overhead.',
+      when:'A short, weak lob close to the net that you are well under.',
+      tip:'Hard and down around their service line, so it bounces high off the back glass, or at their feet.',
+      d:{us:[[4.4,12.2],[7.4,12.8]],op:[[2.5,2.3],[7.5,2.3]],ring:[5,4.6],steps:[
+        {cap:'A SHORT, WEAK LOB',h:'o1',cr:{o1:.3},to:'you',toOh:1,T:1.5,mv:{you:[4.8,11.8]}},
+        {cap:'SMASH: HARD DOWN, HIGH OFF THE BACK GLASS',h:'you',oh:1,via:[[5,4.6,.03,.35],[5,.05,2.8,.5]],to:[5,1.2,3.4],T:.35}]}},
+    {t:'Bajada',
+      what:'Attacking a high ball on its way down after it comes off your back glass.',
+      when:'The ball rebounds above shoulder height, often from their smash.',
+      tip:'Low through the middle or at the net players’ feet, then move forward.',
+      d:{us:[[2.9,18.4],[7.4,17.6]],op:[[2.6,7.2],[7.4,7.2]],ring:[5,7.4],steps:[
+        {cap:'THEIR SMASH COMES OFF YOUR GLASS HIGH',h:'o1',oh:1,via:[[3.6,16.6,.03,.42],[3.2,19.95,2.5,.35]],to:'you',toOh:1,T:.45},
+        {cap:'BAJADA: ATTACK IT LOW THROUGH THE MIDDLE',h:'you',oh:1,via:[[5,7.4,.03,.6]],to:[5.1,5.8,.5],T:.3,mv:{you:[2.75,14.8],partner:[7.25,14.8]}}]}},
+  ]};
+let learnTab='pos',learnI=0;
+// where a player's racket meets the ball (at a given spot, or where they stand now)
+function contactAt(k,oh,at,z){
+  const P=PL[k],x=at?at[0]:P.x,y=at?at[1]:P.y,us=P.team==='us';
+  if(oh) return[x+(us?.21:-.21),y+(us?-.2:.2),2.3];
+  return[x+(us?.9:-.9),y+(us?-.55:.55),z??(1.15-P.crouch*.9)];
+}
+async function runDemo(it){
+  const tok=++animTok,D=it.d,K=['you','partner','o1','o2'],P0=[D.us[0],D.us[1],D.op[0],D.op[1]];
+  const crouch=st=>{for(const k of K)PL[k].crouch=.06;for(const k in st.cr||{})PL[k].crouch=st.cr[k];};
+  while(tok===animTok){
+    resetWorld();K.forEach((k,i)=>place(k,{x:P0[i][0],y:P0[i][1]}));PL.you.tag='YOU';PL.partner.tag='PARTNER';
+    MARK={zones:!!D.zones,rope:!!D.rope};if(D.ring){MARK.bestAim={x:D.ring[0],y:D.ring[1]};MARK.bestAimLabel='AIM HERE';}
+    const f=D.steps[0];crouch(f);BALL.p=f.h?contactAt(f.h,f.oh,null,f.z):null;BALL.trail=[];
+    if(f.h)PL[f.h].sw={kind:f.oh?'oh':'fh',t:.12,hold:true,dur:.42};
+    $('lcap').textContent=f.cap||'';
+    if(!await wait(800,tok))return;
+    for(const st of D.steps){
+      crouch(st);if(st.cap)$('lcap').textContent=st.cap;
+      let segs=null,total=(st.via||[]).reduce((n,v)=>n+v[3],0)+st.T;
+      if(st.h){
+        const pts=[contactAt(st.h,st.oh,null,st.z),...(st.via||[]).map(v=>v.slice(0,3))],Ts=(st.via||[]).map(v=>v[3]);
+        pts.push(typeof st.to==='string'?contactAt(st.to,st.toOh,st.mv&&st.mv[st.to]):st.to);Ts.push(st.T);
+        segs=safeNet(pts.slice(1).map((b,i)=>({a:pts[i],b,T:Ts[i]})));total=segDur(segs);
+      }
+      for(const k in st.mv||{}){const m={x:st.mv[k][0],y:st.mv[k][1]};goTo(k,m,Math.max(1.2,dist(PL[k],m)/(total*TSCALE*.9)));}
+      if(!st.h){BALL.p=null;BALL.trail=[];PATHS=[];if(!await wait(total*1000*TSCALE,tok))return;continue;}
+      PATHS=[{segs,upto:0,c:PL[st.h].team==='us'?'rgba(255,138,0,.85)':'rgba(198,255,0,.75)'}];
+      PL[st.h].sw={kind:st.oh?'oh':'fh',t:.5,hold:false,dur:.42};
+      if(typeof st.to==='string')setTimeout(()=>{if(tok===animTok)PL[st.to].sw={kind:st.toOh?'oh':'fh',t:.12,hold:true,dur:.42};},Math.max(0,(total*TSCALE-.35)*1000));
+      if(!await fly(BALL,segs,tok))return;
+      if(st.x)MARK.cross={x:PL.you.x,y:PL.you.y};
+    }
+    if(!await wait(1200,tok))return;
+  }
+}
+function openItem(tab,i){
+  const L=LEARN[tab],n=L.length;learnTab=tab;learnI=((i%n)+n)%n;const it=L[learnI];
+  $('lView').hidden=false;S.phase='learn';camKey='tv';camCustom=false;
+  $('lvTag').textContent=`${tab==='pos'?'POSITIONS':'HITS'} · ${learnI+1}/${n}`;
+  $('lvTitle').textContent=it.t;
+  const K=tab==='pos'?['Where','When','Tip']:['What','When','Aim'];
+  $('lvText').innerHTML=`<p><b>${K[0]}:</b> ${it.what}</p><p><b>${K[1]}:</b> ${it.when}</p><p><b>${K[2]}:</b> ${it.tip}</p>`;
+  $('lDots').innerHTML=L.map((x,j)=>`<button type="button" data-i="${j}" aria-current="${j===learnI}" title="${x.t}">${j+1}</button>`).join('');
+  const cur=$('lDots').querySelector('[aria-current=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
+  $('lvText').parentElement.scrollTop=0;
+  runDemo(it);
+}
+function closeView(){++animTok;$('lView').hidden=true;$('lcap').textContent='';S.phase='title';attract();camCustom=false;$('lMenu').hidden=false;SFX.blip();$(learnTab==='pos'?'lPos':'lHits').focus();}
+function learnBack(){SFX.blip();$('learn').hidden=true;$('title').hidden=false;$('bLearn').focus();}
+$('bLearn').addEventListener('click',()=>{audioInit();SFX.blip();$('title').hidden=true;$('learn').hidden=false;$('lView').hidden=true;$('lMenu').hidden=false;$('lPos').focus();});
+$('lPos').addEventListener('click',()=>{SFX.blip();openItem('pos',0);});
+$('lHits').addEventListener('click',()=>{SFX.blip();openItem('hits',0);});
+$('lBack').addEventListener('click',learnBack);
+$('lvMenu').addEventListener('click',closeView);
+$('lvPrev').addEventListener('click',()=>openItem(learnTab,learnI-1));
+$('lvNext').addEventListener('click',()=>openItem(learnTab,learnI+1));
+$('lvReset').addEventListener('click',()=>{camCustom=false;});
+$('lDots').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openItem(learnTab,+b.dataset.i);});
+// drag the viewer to turn the court, wheel or pinch to zoom
+{const ptr=new Map();let g=null;
+  lcv.addEventListener('pointerdown',e=>{try{lcv.setPointerCapture(e.pointerId);}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptr.size>=2){const [a,b]=[...ptr.values()];g={pinch:1,d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:CS.zoom};}else g={x:e.clientX,y:e.clientY};e.preventDefault();});
+  lcv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!g)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(g.pinch){if(ptr.size<2)return;const [a,b]=[...ptr.values()];CS.zoom=clamp(g.z*Math.hypot(a.x-b.x,a.y-b.y)/g.d,.6,2.8);}
+    else{CS.yaw-=(e.clientX-g.x)*.008;CS.pitch=clamp(CS.pitch+(e.clientY-g.y)*.005,.12,1.52);g.x=e.clientX;g.y=e.clientY;}userCam();});
+  const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)g=null;};lcv.addEventListener('pointerup',up);lcv.addEventListener('pointercancel',up);
+  lcv.addEventListener('wheel',e=>{e.preventDefault();CS.zoom=clamp(CS.zoom*Math.exp(-e.deltaY*.0012),.6,2.8);userCam();},{passive:false});}
 
 /* ================= input ================= */
 function camBtn(){$('bCam').textContent=camKey==='tv'?'TV':'SKY';}
@@ -1120,6 +1730,7 @@ cv.addEventListener('pointerdown',e=>{
   if(ptrs.size>=2){const [a,b]=[...ptrs.values()];gesture={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,zoom:CS.zoom};return;}
   const p=pick(e);
   const ours=p&&p.x>-.4&&p.x<10.4&&p.y>NET-.5&&p.y<20.4, theirs=p&&p.x>-.6&&p.x<10.6&&p.y>-.8&&p.y<NET+.5;
+  if(!$('settings').hidden){gesture={type:'orbit',x:e.clientX,y:e.clientY};cv.classList.add('orbit');return;}   // while Settings is open the court only turns
   if(S.phase==='place'&&ours){gesture={type:'you'};moveYou(p);}
   else if(S.phase==='shot'&&theirs){gesture={type:'aim'};setAim(p);SFX.blip();}
   else{gesture={type:'orbit',x:e.clientX,y:e.clientY};cv.classList.add('orbit');}
@@ -1146,7 +1757,7 @@ $('bLock').addEventListener('click',()=>{SFX.blip();lockPos(false);});
 $('bHit').addEventListener('click',()=>lockShot(false));
 $('bHint').addEventListener('click',()=>{if(S.phase!=='place'||S.scn.hint)return;S.scn.hint=true;$('bHint').disabled=true;SFX.blip();const h='HINT: '+(S.scn.type==='chiquita'?HINT.chiquita:HINT[S.scn.mode])+' Then slide towards the side the ball is on.';$('sHow').textContent=h;$('ssText').textContent=h;});
 $('bNext').addEventListener('click',()=>{SFX.blip();nextRound();});
-$('bReplay').addEventListener('click',()=>{SFX.blip();replay();});
+$('bSlow').addEventListener('click',()=>{SFX.blip();slowMo();});
 $('bSkip').addEventListener('click',()=>setSpeed(speedMul>1?1:3.5));
 $('bStart').addEventListener('click',()=>startGame(false));
 $('bTut').addEventListener('click',()=>{audioInit();SFX.blip();$('title').hidden=true;$('tut').hidden=false;showTut(0);$('tNext').focus();});
@@ -1154,18 +1765,54 @@ $('tBack').addEventListener('click',()=>{SFX.blip();showTut(tutI-1);});
 $('tNext').addEventListener('click',()=>{SFX.blip();if(tutI===TUT.length-1)startGame(true);else showTut(tutI+1);});
 $('bAgain').addEventListener('click',()=>startGame(false));
 $('bTitle').addEventListener('click',()=>{toTitle();});
-$('bSound').addEventListener('click',()=>{audioInit();sound=!sound;$('bSound').textContent=sound?'♪ On':'♪ Off';$('bSound').setAttribute('aria-label',sound?'Sound on':'Sound off');if(sound)SFX.blip();});
+function askQuit(){if(['title','over'].includes(S.phase)||!$('quit').hidden)return;closeSettings();audioInit();SFX.blip();pause();notes(false);$('quit').hidden=false;$('qNo').focus();}
+function keepPlaying(){$('quit').hidden=true;resume();}
+$('bHome').addEventListener('click',askQuit);
+$('qNo').addEventListener('click',()=>{SFX.blip();keepPlaying();});
+$('qYes').addEventListener('click',()=>{SFX.bad();$('quit').hidden=true;toTitle();});
+/* ================= settings panel ================= */
+let setPaused=false,setFrom=null;
+function syncSettings(){
+  const v=venueOf(LOOK);
+  $('settings').querySelectorAll('[data-venue]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.venue===v)));
+  $('settings').querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,val=k==='sound'?(LOOK.sound?'on':'off'):LOOK[k];b.setAttribute('aria-pressed',String(b.dataset.v===val));});
+  $('settings').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(LOOK[b.dataset.t]!==false)));
+}
+function openSettings(e){
+  audioInit();if(!$('settings').hidden)return;setFrom=e&&e.currentTarget||null;
+  const inGame=$('title').hidden&&$('over').hidden&&$('learn').hidden&&!['title','over'].includes(S.phase);
+  if(inGame&&!paused){pause();setPaused=true;}
+  notes(false);$('tip').hidden=true;syncSettings();$('settings').hidden=false;$('setClose').focus();SFX.blip();
+}
+function closeSettings(){if($('settings').hidden)return;$('settings').hidden=true;if(setPaused){setPaused=false;resume();}SFX.blip();try{(setFrom||$('bSet')).focus();}catch(_){}}
+$('bSet').addEventListener('click',openSettings);$('bSetT').addEventListener('click',openSettings);$('setClose').addEventListener('click',closeSettings);
+$('settings').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.id==='setClose')return;
+  if(b.dataset.venue){const V0=VENUES[b.dataset.venue];LOOK.court=V0.court;LOOK.area=V0.area;LOOK.frame=V0.frame;}
+  else if(b.dataset.k==='sound'){LOOK.sound=b.dataset.v==='on';sound=LOOK.sound;}
+  else if(b.dataset.k)LOOK[b.dataset.k]=b.dataset.v;
+  else if(b.dataset.t)LOOK[b.dataset.t]=LOOK[b.dataset.t]===false;
+  else return;
+  saveLook();syncSettings();SFX.blip();
+});
 document.querySelectorAll('.opt button').forEach(b=>b.addEventListener('click',()=>{const o=b.dataset.o,v=b.dataset.v;S.settings[o]=o==='mode'?v:+v;
   document.querySelectorAll(`.opt button[data-o="${o}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));audioInit();SFX.blip();}));
 document.addEventListener('keydown',e=>{
-  if(!$('title').hidden||!$('tut').hidden||!$('over').hidden)return;
+  if(!$('settings').hidden){if(e.key==='Escape')closeSettings();return;}
+  if(!$('quit').hidden){if(e.key==='Escape')keepPlaying();return;}
+  if(!$('learn').hidden){
+    if(!$('lView').hidden){if(e.key==='ArrowRight'){e.preventDefault();openItem(learnTab,learnI+1);}else if(e.key==='ArrowLeft'){e.preventDefault();openItem(learnTab,learnI-1);}else if(e.key==='Escape')closeView();}
+    else if(e.key==='Escape')learnBack();
+    return;
+  }
+  if(!$('title').hidden||!$('tut').hidden||!$('over').hidden||!$('learn').hidden)return;
   const tag=e.target&&e.target.tagName;
   if(S.phase==='place'){
     const m={ArrowUp:[0,-.2],ArrowDown:[0,.2],ArrowLeft:[-.2,0],ArrowRight:[.2,0]}[e.key];
     if(m){e.preventDefault();moveYou({x:S.scn.guess.x+m[0],y:S.scn.guess.y+m[1]});}
     else if(e.key==='Enter'&&tag!=='BUTTON'){e.preventDefault();lockPos(false);}
   } else if(S.phase==='shot'){
-    const n=+e.key;if(n>=1&&n<=6){S.choice.move=MOVES[n-1].id;renderMoves();updateHit();SFX.blip();}
+    const n=+e.key;if(n>=1&&n<=MOVES.length){S.choice.move=MOVES[n-1].id;renderMoves();updateHit();SFX.blip();}
     const m={ArrowUp:[0,-.3],ArrowDown:[0,.3],ArrowLeft:[-.3,0],ArrowRight:[.3,0]}[e.key];
     if(m){e.preventDefault();const a=S.choice.aim||{x:5,y:NET-5};setAim({x:a.x+m[0],y:a.y+m[1]});}
     else if(e.key==='Enter'&&tag!=='BUTTON'&&S.choice.move&&S.choice.aim){e.preventDefault();lockShot(false);}
@@ -1178,11 +1825,11 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{last=performance.now();});
 
 /* ================= title / attract mode ================= */
+function attract(){resetWorld();for(const k in PL)PL[k].crouch=.06;place('you',{x:3,y:12.8});place('partner',{x:7,y:12.8});place('o1',{x:3,y:2});place('o2',{x:7,y:2});PL.you.tag='';PL.partner.tag='';BALL.p=[5,10,1];}
 function toTitle(){
-  ++animTok;stopTimer();S.phase='title';
-  for(const id of ['tut','over'])$(id).hidden=true;$('title').hidden=false;
-  resetWorld();place('you',{x:3,y:12.8});place('partner',{x:7,y:12.8});place('o1',{x:3,y:2});place('o2',{x:7,y:2});
-  PL.you.tag='';PL.partner.tag='';BALL.p=[5,10,1];
+  ++animTok;stopTimer();S.phase='title';paused=false;speedMul=1;
+  for(const id of ['tut','over','quit','learn'])$(id).hidden=true;$('title').hidden=false;$('lView').hidden=true;
+  attract();
   $('resCard').hidden=true;$('tip').hidden=true;fb(null);notes(false);bars('barWait');$('waitText').textContent='PRESS START';camCustom=false;
   $('sTag').textContent='INSERT COIN';$('sTitle').textContent='Padel position';$('sText').textContent='Learn where to stand as a pair, then call the right shot. Press START.';$('sHow').textContent='';
   S.round=0;S.scn=null;hud();renderHS();$('hTimer').style.visibility='hidden';
@@ -1191,9 +1838,8 @@ function toTitle(){
 
 /* ================= boot and hot restore ================= */
 function start(d){
-  resize();
-  if(d&&d.settings&&d.phase&&d.scn&&!['title','over'].includes(d.phase)){
-    S=Object.assign(S,d);for(const id of ['title','tut','over'])$(id).hidden=true;
+  if(d&&d.settings&&d.phase&&d.scn&&!['title','over','learn'].includes(d.phase)){
+    S=Object.assign(S,d);S.settings.rounds=10;S.settings.swap=1;for(const id of ['title','tut','over'])$(id).hidden=true;
     document.querySelectorAll('.opt button').forEach(x=>x.setAttribute('aria-pressed',String(String(S.settings[x.dataset.o])===x.dataset.v)));
     setupScene(S.scn);hud();situation('');
     const s=S.scn;
